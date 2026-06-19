@@ -1,0 +1,8 @@
+# Phoenix Feather Studios — Game Intelligence OS
+# pnpm workspace definition. The Python worker fleet (services/workers) is NOT a
+# pnpm package; it is a uv-managed Python project and is intentionally excluded here.
+# See ADR-0008 (19-adr-log.md): "pnpm workspaces for the TypeScript/JS packages
+# + a uv-managed Python project for the worker fleet."
+packages:
+  - 'packages/*'
+  - 'apps/*'

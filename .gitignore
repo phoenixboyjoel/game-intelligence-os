@@ -1,0 +1,69 @@
+# Phoenix Feather Studios — Game Intelligence OS
+
+# --- Node / pnpm ---
+node_modules/
+.pnpm-store/
+dist/
+*.tsbuildinfo
+
+# --- Generated/staged sidecar bundle (produced by `pnpm -F @gios/desktop stage:core`; never source) ---
+# The esbuilt core (gios-core.cjs) + the copied pglite wasm packages — ~21 MB, fully regenerable.
+apps/desktop/src-tauri/resources/core/
+
+# --- Rust / Tauri (apps/desktop/src-tauri) ---
+target/
+**/target/
+
+# --- Python worker fleet (services/workers) ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# --- Secrets / environment (secrets live in the OS keychain, never in repo) ---
+.env
+.env.*
+!.env.example
+
+# --- Local object store / app data (ADR-0006: snapshots/media/raw payloads) ---
+.data/
+objects/
+
+# --- Local file-backed PGlite databases (smoke runs / dev; transient, regenerable) ---
+.smoke-db/
+**/.smoke-db/
+*.pglite-db/
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Indexed game projects: never capture engine-generated/transient dirs ---
+# (defense-in-depth; the Rust walker is read-only and gitignore-aware, but if a
+#  sample/fixture project ever lands in-repo these must not be committed)
+# Unity
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+# Godot
+.import/
+.godot/
+# Roblox
+*.rbxl
+*.rbxlx
+*.rbxm
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

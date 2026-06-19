@@ -1,0 +1,16 @@
+{
+  // @gios/core — typecheck config. Source-first: @gios/shared and @gios/db resolve via the @gios/*
+  // `paths` aliases in tsconfig.base.json (to their `src`), so no TS project `references` are used
+  // (those require pre-built .d.ts that `tsc --noEmit` does not produce — TS6305). The Tauri sidecar
+  // bundling step (esbuild/vite) does not use tsc references either.
+  //   - noEmit + declaration:false: typecheck only; do not serialize imported packages' declarations.
+  //   - no `composite`/`rootDir`: imported package sources legitimately live outside ./src.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}

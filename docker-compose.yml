@@ -1,0 +1,49 @@
+# Phoenix Feather Studios — Game Intelligence OS
+# DEV-ONLY Postgres + pgvector. Production ships a bundled/managed local Postgres
+# initialized into the app data dir on first run (see 02-architecture.md §9.1 and
+# ADR-0004 in 19-adr-log.md). This compose file is the dev/CI database only.
+#
+# Per ADR-0004: a single datastore holds canonical truth, JSONB payloads, FTS,
+# pgvector embeddings, the pg-boss queue, and the audit log.
+#
+# Loopback binding (127.0.0.1) mirrors the desktop process model: the DB is never
+# exposed on 0.0.0.0 (02-architecture.md §5.1, §10).
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16 # Postgres 16 + pgvector preinstalled (ADR-0004)
+    container_name: gios-postgres
+    restart: unless-stopped
+    environment:
+      # Dev credentials ONLY. In production, DB credentials are keychain-managed;
+      # secrets never live in committed env (see .env.example + 13-security-privacy-terms.md).
+      POSTGRES_USER: ${POSTGRES_USER:-gios}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gios_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-gios}
+      # beyond-spec: keep timezone deterministic so timestamptz tests are stable.
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - '127.0.0.1:5432:5432' # loopback-only, never 0.0.0.0
+    volumes:
+      - gios-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-gios} -d ${POSTGRES_DB:-gios}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # beyond-spec / Phase 5+ upgrade path the spec defers ([S37], ADR-0007):
+  # a dedicated search engine slots behind the same retrieval interface later.
+  # Enable with: docker compose --profile search-upgrade up -d
+  # meilisearch:
+  #   image: getmeili/meilisearch:v1
+  #   container_name: gios-meilisearch
+  #   ports:
+  #     - '127.0.0.1:7700:7700'
+  #   profiles: ['search-upgrade']
+
+volumes:
+  gios-pgdata:
+    name: gios-pgdata # named volume so dev data survives `docker compose down`

@@ -1,0 +1,2556 @@
+
+
+===== PAGE 1 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+1
+PHOENIX FEATHER STUDIOS
+Game Intelligence OS
+Complete Product, Research, Agent, Data, UI, and Implementation 
+Specification
+Version 1.1 Expanded - June 14, 2026
+Purpose
+A detailed blueprint for an evidence-first app that ingests links, posts, screenshots, videos, game pages, notes, local project 
+files, assets, and code; researches and verifies games; builds source-cited dossiers; studies market spaces; and connects 
+external inspiration to Phoenix Feather Studios projects in Godot, Unity, and Roblox.
+Core contract
+The system optimizes for correctness over pleasing prose. Unknown information is NA with a reason code. Interpretations are 
+labeled. Factual claims cite stored evidence. Agents propose patches; humans approve canonical truth.
+Implementation stance
+Use official APIs, local read-only indexers, structured outputs, provider adapters, and platform-aware source policies. Do not 
+build the foundation by automating consumer chat pages or scraping against terms.
+
+===== PAGE 2 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+2
+Executive Summary
+The Game Intelligence OS is a studio-scale research and memory system for building better games. It captures the flood of 
+inspiration that arrives through tweets, videos, screenshots, Steam pages, itch pages, Roblox experiences, articles, code 
+snippets, local assets, Godot scenes, Unity prefabs, and unfinished prototypes. The system preserves the raw source, 
+extracts claims, resolves entities, dispatches bounded research agents, composes a structured dossier, verifies every 
+factual claim, and links the result to internal projects, assets, and code.
+The central product choice is that evidence comes before synthesis. The application must not be a chatbot that 
+summarizes a pile of links. It is a claim ledger, source archive, studio memory, market radar, asset library, code catalog, 
+and design analysis tool. Every factual claim should answer four questions: what is being claimed, which source supports 
+it, how confident are we, and when should it be checked again?
+The product should be built slowly. Phase 0 creates the evidence ledger. Phase 1 turns one reliable game page into a cited 
+dossier. Phase 2 adds multi-source research. Phase 3 indexes local studio assets and code. Phase 4 maps inspiration to 
+implementation. Phase 5 tracks markets and stale signals. Phase 6 hardens security, evals, collaboration, and operations.
+Manual Table of Contents
+ 1. Product Mission and Non-Negotiable Principles
+ 2. Correctness Model and Evidence Philosophy
+ 3. Reference Architecture
+ 4. Component Specification
+ 5. Universal Ingestion Workflows
+ 6. Source Adapters and Platform Constraints
+ 7. Agent System Design
+ 8. Game Dossier Specification
+ 9. Studio Asset and Code Library
+ 10. Market Intelligence Methodology
+ 11. Data Model and Storage Architecture
+ 12. Search, Retrieval, and RAG
+ 13. User Interface Specification
+ 14. API and Backend Specification
+ 15. Security, Privacy, Compliance, and Terms Boundaries
+ 16. Testing, Evaluation, and Observability
+ 17. Implementation Roadmap
+ 18. Risk Register and Acceptance Criteria
+ 19. Detailed System States and Workflows
+ 20. Adapter Field Maps and Compliance Checklists
+ 21. Agent Runbooks and Evaluation Harness
+ 22. Dossier Field Dictionary
+ 23. Engine Indexers and Internal Library Design
+ 24. Market Intelligence and Portfolio Strategy
+ 25. Appendices: Schemas, SQL, Prompts, Checklists, Bibliography
+
+===== PAGE 3 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+3
+1. Product Mission and Non-Negotiable Principles
+The Game Intelligence OS exists to transform scattered creative references into durable, auditable studio knowledge. It 
+studies games the studio likes, games the studio might build, mechanics worth prototyping, markets worth watching, and 
+assets/code already available internally. It should serve as Phoenix Feather Studios' research memory, design compass, 
+market radar, and implementation library.
+The system has four personalities: research lab, evidence ledger, design library, and implementation bridge. As a 
+research lab it investigates games and markets. As an evidence ledger it preserves sources and provenance. As a design 
+library it converts observations into reusable lessons. As an implementation bridge it maps those lessons to Godot, Unity, 
+Roblox, internal assets, and reusable code.
+Principle Operational meaning
+Evidence before synthesis Store source items before summaries. Dossiers are composed 
+from claims that point back to sources.
+Agents propose; humans approve Agent outputs land as drafts or patches. Canonical truth changes 
+through review.
+NA is valid Blank fields are defects. Unknown values become NA with reason 
+codes.
+Facts and interpretations are separate Release dates and platforms are facts. Market opportunities and 
+design lessons are interpretations.
+Refreshability is mandatory Mutable fields such as price, current players, tags, reviews, and 
+engagement require timestamps and stale windows.
+Slow correctness beats fast breadth Build one reliable path before adding many fragile sources.
+Private studio data is protected Local code/assets are read-only indexed and external upload is 
+opt-in.
+Provider independence OpenAI, Claude, local models, and future providers sit behind 
+one adapter interface.
+1.1 Product Requirements
+ID Requirement Priority Specification Acceptance
+PR-001 Universal intake MUST Paste URL/upload 
+screenshot/drop file/add 
+note/register project path in 
+one inbox.
+A source_item exists 
+immediately.
+PR-002 Tracked game catalog MUST Resolve games to canonical 
+entities with aliases and 
+external IDs.
+Duplicate names merge or 
+flag ambiguity.
+PR-003 Dossier generation MUST Create complete dossiers 
+with NA for unknowns.
+Schema validation passes.
+PR-004 Verifier queue MUST Unsupported/stale/
+contradicted/policy-risk 
+outputs enter review.
+User can resolve findings.
+PR-005 Asset/code indexing MUST Index Godot, Unity, Roblox 
+projects read-only.
+No project file changes after 
+scan.
+PR-006 Inspiration graph SHOULD Map external 
+mechanics/styles/risks to 
+internal 
+projects/assets/code.
+Edges show evidence and 
+approval state.
+PR-007 Market radar SHOULD Track comparable games, 
+tags, releases, reception, 
+attention, and own-game 
+analytics where authorized.
+Signals show 
+source/freshness/confidenc
+e.
+PR-008 Provider abstraction MUST LLM tasks route through 
+provider adapters.
+No agent directly depends 
+on one SDK.
+PR-009 Revision history MUST Dossiers and claims are 
+versioned.
+Field diffs are inspectable.
+
+===== PAGE 4 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+4
+2. Correctness Model and Evidence Philosophy
+The most important data object is not a game. It is evidence. Games, mechanics, market analyses, inspiration links, and 
+implementation recommendations are built on source items and claims. A claim is any statement that could be wrong. 
+Factual claims include platform, developer, release date, price, current player count, tag, and update cadence. 
+Interpretive claims include player fantasy, loop quality, market opportunity, and engine feasibility. Predictive claims 
+include future demand and prototype potential. Internal claims include whether the studio already has matching code or 
+assets.
+The application should preserve uncertainty as a feature. It should not hide unknowns behind confident language. Every 
+claim stores confidence, sources, verifier status, first_seen_at, last_verified_at, stale_after, and contradiction links. A 
+dossier is a formatted view over claims; it is not the source of truth by itself.
+Label Score Meaning
+confirmed 0.90-1.00 Official, first-party, platform API, or 
+internal parse; no known contradiction.
+very_likely 0.75-0.89 Multiple strong sources but not direct 
+official or not freshly verified.
+likely 0.60-0.74 Partially supported but limited by age, 
+ambiguity, or source quality.
+speculative 0.30-0.59 Inference or hypothesis; must be labeled.
+unsupported 0.01-0.29 No sufficient evidence; can be draft note 
+but not canonical fact.
+contradicted 0.00 Reliable sources disagree; requires review.
+NA not scored Unknown, inaccessible, not applicable, 
+blocked, or intentionally not collected.
+NA code Meaning
+NA_UNKNOWN The information may exist but was not found.
+NA_NOT_APPLICABLE The field does not apply.
+NA_PERMISSION_REQUIRED Requires account, owner access, OAuth scope, or private 
+analytics.
+NA_RATE_LIMITED Could not fetch due to rate limit.
+NA_BLOCKED_BY_TERMS The desired collection method is not allowed or too risky.
+NA_SOURCE_CONFLICT Sources conflict and require human resolution.
+NA_USER_PRIVATE User settings prevent extraction or upload.
+Tier Use
+Tier 0 Internal primary: local files, own analytics, approved human 
+notes.
+Tier 1 External primary: official site, store page, platform API, 
+developer post, press kit.
+Tier 2 Platform-derived: IGDB, Steam public signals, YouTube metadata, 
+X API metadata.
+Tier 3 Reputable secondary: interviews, games press, talks, 
+postmortems.
+Tier 4 Community: reviews, forums, comments, wiki pages; useful for 
+sentiment, weak for fact.
+Tier 5 Model inference: useful for hypotheses, never canonical fact 
+alone.
+
+===== PAGE 5 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+5
+3. Reference Architecture
+The architecture is modular, auditable, and worker-driven. The UI captures sources and reviews outputs. The API owns 
+permissions and canonical write paths. The job orchestrator runs long operations with retries and durable state. The 
+worker fleet handles fetch, extraction, entity resolution, research, market analysis, dossier composition, verification, and 
+local indexing. The data layer separates canonical relational truth, raw object snapshots, search indexes, vectors, secrets, 
+and audit logs.
+Reference architecture
+[Inbox / Evidence / Games / Dossiers / Market / Assets / Code / Verifier]
+                  |
+                  v
+             [API + RBAC + Audit]
+                  |
+        +---------+----------+
+        v                    v
+ [Job Orchestrator]     [Search/RAG]
+        |                    |
+        v                    v
+ [Workers: fetch, extract, resolve, research, synthesize, verify, index]
+        |                    |
+        v                    v
+ [Postgres claims/entities/dossiers]  [Object store snapshots/media/raw]
+ [Full text + vector indexes]          [Secret manager + policy engine]
+Layer Recommendation
+Frontend Next.js/React for web-first; Tauri/React if local project indexing is 
+a day-one requirement.
+Backend FastAPI/Python or Node/TypeScript. Python is strong for 
+extraction/ML workers; TypeScript is strong for full-stack speed.
+Database PostgreSQL for sources, entities, claims, dossiers, assets, code, 
+projects, jobs, approvals.
+JSON JSONB for raw payloads, model outputs, dossier sections, and 
+source metadata [S36].
+Search Postgres full text first; optional 
+Meilisearch/Typesense/OpenSearch later [S37].
+Vector pgvector in Postgres initially for semantic retrieval [S38].
+Jobs BullMQ for straightforward Redis queues or Temporal for 
+durable long-running workflows [S39], [S40].
+Object storage S3/R2/MinIO/local filesystem for screenshots, HTML snapshots, 
+raw JSON, thumbnails, transcripts.
+Browser/article extraction Playwright and Readability where allowed by policy [S41], [S42].
+Providers OpenAI Responses/Structured Outputs and Claude tool use 
+behind adapters [S1]-[S7].
+
+===== PAGE 6 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+6
+4. Component Specification
+Component Responsibility
+Inbox Creates source_items immediately from URLs, screenshots, notes, 
+files, and local paths. It never waits for research before 
+preserving the input.
+Source Item Store Stores original URL/text, canonical URL, platform, status, 
+timestamps, raw payload URI, snapshot URI, media URIs, hash, 
+and policy notes.
+Entity Registry Canonical games, studios, people, engines, mechanics, genres, 
+projects, assets, and code blocks with aliases and external IDs.
+Claim Store Stores statements, normalized values, source links, confidence, 
+verifier status, and stale windows.
+Dossier Builder Composes versioned, structured dossiers from claims and 
+evidence.
+Patch System Agents propose changes as patches; approval creates canonical 
+records.
+Asset Catalog Internal art/audio/scenes/prefabs/resources/shaders/plugins with 
+previews, tags, license, dependencies.
+Code Catalog Reusable systems/scripts/modules with APIs, summaries, 
+dependencies, tests, and quality notes.
+Market Signal Store Mutable observations and derived signals with source, freshness, 
+and confidence.
+Evaluation Harness Golden datasets, verifier tests, hallucination traps, schema tests, 
+and prompt regressions.
+Admin Providers, secrets, policies, local paths, rate limits, RBAC, 
+schedules, evals.
+
+===== PAGE 7 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+7
+5. Universal Ingestion Workflows
+Ingestion is the first trust boundary. It captures what the user provided, normalizes it without losing the original, and 
+schedules the smallest safe processing chain. The source item is created immediately. Downstream failures become 
+visible states, not lost work. Every workflow should produce a source card that explains what succeeded, what failed, and 
+what the next action is.
+Universal intake state machine
+submitted -> normalized -> fetch_queued
+  -> fetched | fetch_failed | permission_required | blocked_by_policy | rate_limited
+  -> extraction_queued -> extracted | partial_extraction | extraction_failed
+  -> entity_resolution_queued -> resolved | ambiguous | unresolved
+  -> research_queued -> research_complete | research_partial | research_failed
+  -> dossier_draft_created -> verifier_queued
+  -> ready_for_review | needs_review | rejected
+  -> human_approved | human_rejected | archived
+Input Workflow
+URL Classify platform, preserve original URL, canonicalize, choose 
+adapter, fetch metadata/snapshot, extract text/media/IDs, resolve 
+entities.
+Screenshot Store image, hash, thumbnail, visible text, visual observations, 
+speculative inferences, possible game/entity matches.
+YouTube video Collect metadata/statistics; do not assume captions; request 
+authorized transcript or user transcript when needed.
+X post Collect post/user/media/metrics according to access tier and 
+policy; treat engagement as volatile.
+Steam/itch/Roblox page Resolve game identity and store page metadata; trigger dossier 
+path when enough context exists.
+Local project Detect engine, run read-only parser, compute hashes, summarize 
+assets/code, respect privacy boundary.
+Manual note Store as user annotation; do not treat as verified fact without 
+sources.
+
+===== PAGE 8 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+8
+6. Source Adapters and Platform Constraints
+Each adapter returns a typed result: metadata, raw payload pointers, candidate entities, candidate claims, policy notes, 
+freshness recommendations, and error states. Adapters must fail safely and visibly.
+OpenAI provider
+Official API provider for extraction, synthesis, verification, embeddings, and tool-aware tasks. Use Responses and 
+Structured Outputs where available. Research reference base: [S1], [S2], [S3], [S4], [S5].
+Adapter aspect Detailed specification
+Required captured fields provider_key, model, tool permissions, prompt version, schema 
+version
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states schema violation, refusal, rate limit, tool failure, cost ceiling
+Policy/compliance boundary Do not send private local files unless data boundary allows it. Prefer 
+JSON schema-bound outputs.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+Claude provider
+Official Claude API provider for tool use, web search, citations, image/document reasoning, and verifier passes. Research 
+reference base: [S6], [S7].
+Adapter aspect Detailed specification
+Required captured fields provider_key, model, tool list, max searches, citation settings
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states tool_result error, rate limit, unsupported model/tool, missing citation
+Policy/compliance boundary Normalize output to internal schemas. Store tool requests and results.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+MCP internal tools
+Standard connector layer for internal database, code search, asset search, and file-index tools. Research reference base: 
+[S8], [S9].
+Adapter aspect Detailed specification
+Required captured fields server identity, resource list, tool permissions, approval rules
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states tool denial, server unavailable, capability mismatch
+Policy/compliance boundary Require human confirmation for risky tools. Treat internal resources 
+as private by default.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+YouTube
+Video metadata, channel metadata, public statistics, thumbnails, descriptions, and permitted captions/transcripts. 
+Research reference base: [S10], [S11], [S12].
+
+===== PAGE 9 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+9
+Adapter aspect Detailed specification
+Required captured fields video_id, channel_id, title, description, published_at, duration, 
+thumbnails, statistics
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states quota exhausted, unauthorized captions, deleted/private video, region 
+restriction
+Policy/compliance boundary Do not assume transcript access. Use official metadata first and mark 
+captions NA_PERMISSION_REQUIRED when needed.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+X / Twitter
+Post, author, media, engagement, quote/reply context, links, and trend/social signal collection. Research reference base: 
+[S13], [S14], [S15], [S16].
+Adapter aspect Detailed specification
+Required captured fields post_id, author_id, created_at, text, media, metrics, expansions
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states 429 rate limit, access tier missing, deleted/private post, policy 
+restriction
+Policy/compliance boundary Follow API policy/rate limits. Store volatility and retention notes.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+Steam / Steamworks
+Public store context plus own-game Steamworks metrics when authorized. Research reference base: [S17], [S18], [S19], 
+[S20], [S21].
+Adapter aspect Detailed specification
+Required captured fields app_id, store_url, tags, reviews, current_players, wishlist/utm own-
+app metrics
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states partner permission missing, invalid appid, key misuse, stale public 
+metrics
+Policy/compliance boundary Separate public data from private partner analytics. Store current 
+players as volatile activity signal.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+IGDB
+Entity resolution and structured metadata for games, platforms, genres, themes, companies, release dates, and external 
+IDs. Research reference base: [S22].
+Adapter aspect Detailed specification
+Required captured fields igdb_id, title, platforms, genres, themes, release dates, involved 
+companies
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+
+===== PAGE 10 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+10
+Adapter aspect Detailed specification
+candidates.
+Common failure states auth missing, rate limit, incomplete metadata, title ambiguity
+Policy/compliance boundary Cross-check against official store pages. Respect commercial/non-
+commercial and attribution rules.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+itch.io
+Game page metadata, creator profile data when authorized, devlogs, tags, screenshots, downloadable metadata, and 
+API/RSS context. Research reference base: [S34], [S35].
+Adapter aspect Detailed specification
+Required captured fields game_id, creator, url, title, tags, price/status, media, profile games
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states API scope missing, page unavailable, unstructured metadata, private 
+project
+Policy/compliance boundary Use token scopes correctly and store API policy notes.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+Roblox
+Public experience context, Open Cloud metadata when authorized, and local Roblox/Rojo project indexing. Research 
+reference base: [S30], [S31], [S32], [S33].
+Adapter aspect Detailed specification
+Required captured fields universe_id, place_id, creator, scripts, modules, services, assets, 
+remotes
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states scope missing, key invalid, private universe, local parse failure
+Policy/compliance boundary Use least-privilege keys and never store secrets in source traces.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+Godot local
+Read-only indexing of project.godot, scenes, resources, GDScript, shaders, addons, inputs, autoloads, and imports. 
+Research reference base: [S23], [S24], [S25], [S26].
+Adapter aspect Detailed specification
+Required captured fields project.godot, .tscn, .tres, .gd, .gdshader, import metadata
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states parse error, generated artifacts, case mismatch, secret in file
+Policy/compliance boundary Respect .gdignore. Do not modify project. Prefer metadata/summaries 
+over raw upload.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+
+===== PAGE 11 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+11
+Unity local
+Read-only indexing of Assets, Packages, ProjectSettings, .meta GUIDs, YAML scenes/prefabs, C# scripts, shaders, materials, 
+asmdefs. Research reference base: [S27], [S28], [S29].
+Adapter aspect Detailed specification
+Required captured fields Assets, Packages/manifest.json, 
+ProjectSettings, .meta, .unity, .prefab, .cs
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states missing meta, generated Library noise, YAML parse issue, package 
+mismatch
+Policy/compliance boundary Ignore Library. Preserve GUID mapping. Do not separate .meta from 
+assets.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+Generic web/article
+HTML fetch, safe page snapshot, article extraction, metadata extraction, screenshot capture, outgoing links. Research 
+reference base: [S41], [S42].
+Adapter aspect Detailed specification
+Required captured fields url, title, author, publish date, extracted text, html snapshot, 
+screenshot
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states paywall, robots/terms policy, dynamic site failure, invalid HTML
+Policy/compliance boundary No paywall bypass. Use Readability/Playwright only when permitted.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+Document/file
+PDF, DOCX, Markdown, CSV, images, notes, and raw evidence files. Research reference base: [S43].
+Adapter aspect Detailed specification
+Required captured fields file hash, MIME type, text, metadata, pages/chunks, OCR confidence
+Claims to extract Identity facts, platform IDs, media references, dates, tags, source-
+specific metrics, and any direct statements that can become claim 
+candidates.
+Common failure states OCR errors, unsupported file, malicious file, copyright issue
+Policy/compliance boundary Use deterministic parsers first; label OCR and image inferences.
+Freshness behavior Mutable fields receive last_checked_at and stale_after. Immutable 
+fields still keep source and verification timestamp.
+Verifier focus Check that the adapter did not convert missing access into false data, 
+did not overstate metrics, and did not omit source policy notes.
+
+===== PAGE 12 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+12
+7. Agent System Design
+The agent system is a controlled workflow, not an unconstrained swarm. Each agent has a named role, input schema, 
+output schema, tool permissions, budget, trace, and evals. Agents generally read evidence packs and propose structured 
+patches. They do not directly overwrite canonical truth. Provider-specific features such as OpenAI Structured Outputs or 
+Claude tool-use loops must be normalized behind internal schemas [S3], [S7].
+Agent pipeline
+source item -> intake classifier -> extractor -> entity resolver -> research planner
+-> source expansion -> market analyst -> design analyst -> implementation analyst
+-> asset/code linker -> dossier composer -> verifier -> human review -> approved version
+Intake Classifier
+Agent field Specification
+Mission Classify input, source type, likely platform, policy risks, required 
+adapters, and next jobs.
+Inputs raw submission, user note, URL/file metadata
+Outputs classification JSON, next_jobs, confidence, policy warnings
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail No external research; never create game conclusions.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Extractor
+Agent field Specification
+Mission Convert fetched payloads into metadata, text, candidate entities, 
+candidate claims, visual observations.
+Inputs source item, raw payload, snapshots, media
+Outputs extracted_artifacts, candidate_entities, candidate_claims
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail Observations and inferences must be separated.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Entity Resolver
+Agent field Specification
+Mission Match candidates to canonical games, studios, mechanics, engines, 
+projects, assets, code modules.
+Inputs candidate entities, entity registry, aliases, external IDs
+Outputs resolved links, ambiguity records, merge suggestions
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail Prefer ambiguity over wrong merges.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Research Planner
+Agent field Specification
+Mission Create bounded plan for source expansion and analysis.
+Inputs source summary, entity context, existing dossier, user intent
+Outputs queries, adapter calls, budgets, stop conditions
+
+===== PAGE 13 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+13
+Agent field Specification
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail No unbounded browsing; plan must cite priorities.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Source Expansion
+Agent field Specification
+Mission Find official and high-quality supporting sources.
+Inputs research plan, source policy, known entities
+Outputs new source items, source quality notes, candidate claims
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail Official sources first; respect access and rate limits.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Market Analyst
+Agent field Specification
+Mission Study comparable games, tags, attention, store positioning, reception, 
+risks, opportunities.
+Inputs evidence pack, market signals, comparables
+Outputs market_signal drafts, hypotheses, comparable links
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail No invented sales or revenue; label hypotheses.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Design Analyst
+Agent field Specification
+Mission Analyze player fantasy, verbs, loops, mechanics, progression, UX, 
+game feel, art/audio direction.
+Inputs evidence pack, screenshots, videos, store text, claims
+Outputs design claims and lessons
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail State when analysis is inferred.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Implementation Analyst
+Agent field Specification
+Mission Map design to Godot, Unity, Roblox feasibility, systems, complexity, 
+and prototype tasks.
+Inputs dossier draft, internal asset/code summaries, engine constraints
+Outputs implementation notes, required systems, risk notes
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+
+===== PAGE 14 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+14
+Agent field Specification
+Guardrail Engine-specific; no generic filler.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Asset/Code Linker
+Agent field Specification
+Mission Connect external inspiration to internal assets, scripts, systems, and 
+project capabilities.
+Inputs dossier claims, internal asset/code index, projects
+Outputs inspiration link proposals, missing capability records
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail No raw private upload unless policy allows.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Dossier Composer
+Agent field Specification
+Mission Assemble complete structured dossier from claims, evidence, and 
+analyses.
+Inputs claims, evidence pack, agent outputs, template
+Outputs dossier draft JSON, evidence table, open questions
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail Every field present; NA with reason codes.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Verifier
+Agent field Specification
+Mission Adversarially check citations, NA, contradictions, stale data, policy 
+risks, and overconfidence.
+Inputs dossier draft, evidence pack, claims, source snapshots
+Outputs verifier report, blockers, suggested patches
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail Prefer unsupported/NA over plausible unsupported text.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+Refresh Agent
+Agent field Specification
+Mission Re-check stale mutable fields and propose updates.
+Inputs stale claim list, adapters, source policy
+Outputs patches, updated signal drafts, refresh errors
+Tool permissions Only the minimum tools needed for this role. All external calls are 
+logged with source policy decisions.
+Guardrail Do not overwrite approved truth directly.
+Eval cases Schema adherence, NA behavior, source relevance, contradiction 
+
+===== PAGE 15 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+15
+Agent field Specification
+handling, and privacy boundary handling.
+Failure response Write failed/partial run artifact; do not block unrelated sources or 
+create canonical truth.
+
+===== PAGE 16 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+16
+8. Game Dossier Specification
+The Game Dossier is the flagship artifact: a structured, source-cited, field-complete description of a tracked game. It is 
+useful for creative direction, design analysis, implementation planning, asset reuse, market study, and future retrieval. It 
+is not a blog post. It is a precision document. Every field is present. Unknown fields are NA with a reason. Factual fields 
+cite claims and sources. Interpretive fields cite an analysis basis and confidence.
+Dossier section Required content
+Identity Title, aliases, developer, publisher, franchise, release status/date, 
+platforms, store links, official links, external IDs, engine, source 
+confidence, last verified.
+One-sentence truth A blunt non-marketing sentence describing what the game actually is 
+and what the player does.
+Classification Genre, tags, camera, perspective, input, session length, player count, 
+monetization, release model, audience.
+Player fantasy Emotional promise, competence fantasy, power curve, failure fantasy, 
+mastery fantasy, social/collection fantasy.
+Core loops 5-second, 30-second, 5-minute, session, long-term, 
+failure/reward/upgrade/social loops.
+Mechanics Name, player verb, system dependencies, tuning variables, skill 
+expression, feedback, implementation complexity, evidence.
+Progression Character/world progression, unlocks, economy, meta-progression, 
+difficulty curve, retention hooks.
+Controls and game feel Movement, camera, animation feel, physics, responsiveness, juice, 
+accessibility, engine implications.
+Art direction Visual style, color, shape, readability, lighting, VFX, UI style, asset 
+complexity, small-team reproducibility.
+Audio direction Music, SFX, ambience, feedback sounds, voice/dialogue, audio as 
+gameplay signal.
+UX and onboarding First 60 seconds, tutorial, HUD, menus, information hierarchy, 
+friction, accessibility.
+Market positioning Audience, comparables, differentiator, hook, capsule/trailer promise, 
+pricing, demand signals, risks, opportunity.
+Reception Review themes, praise, complaints, launch issues, patch response, 
+community memes, creator coverage.
+Developer context Studio history, previous games, marketing channels, community 
+strategy, update cadence, public funding/team info.
+Lessons for Phoenix Feather What to borrow structurally, avoid, prototype, test, adapt to 
+Godot/Unity/Roblox, and reject as too close.
+Asset/code implications Required systems/assets/animation/audio/tools, reusable patterns, 
+internal matches, missing capabilities.
+Evidence table Claim, source, tier, confidence, last checked, verifier status, 
+contradictions, notes.
+Open questions Unknowns, required sources, playtest questions, market research 
+questions, implementation spikes, legal/IP review.
+Dossier JSON skeleton
+{
+  "game_id": "uuid",
+  "version": 1,
+  "status": "draft | verified | approved | archived",
+  "sections": {
+    "identity": {"title": {"value": "", "confidence": "confirmed", "source_ids": []}},
+    "mechanics": [{"name": "", "player_verbs": [], "evidence_claim_ids": [], "confidence": "likely"}],
+    "market_positioning": {"opportunity": {"value": "", "claim_type": "hypothesis", "confidence": "speculative"}}
+  },
+  "evidence_table": [],
+  "open_questions": []
+}
+
+===== PAGE 17 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+17
+9. Studio Asset and Code Library
+The internal library turns research into leverage. A dossier can say that a mechanic is promising, but the app becomes 
+powerful when it also knows which camera controller, state machine, VFX pack, shader, inventory module, prefabs, 
+scenes, audio assets, and prototype code already exist. Indexers are read-only and hash-based. They summarize and link; 
+they do not modify projects.
+Library area Detailed specification
+Asset metadata id, project_id, engine, asset_type, path_or_uri, content_hash, 
+preview_uri, license, dependencies, tags, reuse_notes, 
+last_indexed_at.
+Code metadata id, engine, language, module_name, file_path, summary, 
+public_api, reusable_pattern, dependencies, tests_present, 
+quality_notes.
+Godot index project.godot, .tscn, .tres, .gd, .gdshader, addons, autoloads, input 
+map, import metadata [S23]-[S26].
+Unity index Assets, .meta GUIDs, scenes, prefabs, C# scripts, packages, 
+asmdefs, materials/shaders, ignoring Library [S27]-[S29].
+Roblox index Rojo project files, Luau scripts, ModuleScript require graph, 
+services, remotes, Open Cloud metadata [S30]-[S33].
+Linking Mechanic-to-code, style-to-assets, loop-to-project, missing 
+capability detection, engine feasibility mapping.
+
+===== PAGE 18 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+18
+10. Market Intelligence Methodology
+Market intelligence should be useful but humble. The system tracks signals and hypotheses. It must not invent sales, 
+revenue, or demand certainty. Public player counts, tags, reviews, social metrics, YouTube stats, release timing, and 
+comparable games are signals, not prophecy. Own-game Steamworks data such as wishlists and UTM campaigns requires 
+authorized partner access and must be stored separately with access controls [S18], [S19].
+Signal class Examples
+Identity signals Developer, publisher, release date, platforms, engine, store links, 
+genre, tags.
+Attention signals YouTube views, trailer/creator coverage, X engagement, 
+community mentions, search interest if available.
+Store signals Capsule promise, trailer promise, screenshot order, price, 
+discounts, tags, reviews, review themes.
+Player signals Steam current players where available, reviews, community 
+complaints/praise; current players are volatile and incomplete 
+[S17].
+Launch signals Release timing, demos, festivals, major updates, patch cadence, 
+marketing beats.
+Comparable signals Mechanic, audience, presentation, platform, price, session length, 
+engine burden, monetization.
+Risk signals Saturation, weak differentiation, asset burden, multiplayer 
+complexity, live ops expectations, IP closeness.
+Opportunity signals Unserved fantasy, underserved platform, simpler prototypeable 
+variant, strong internal fit.
+Comparable games are selected for explanatory value, not fame. Each comparable must state the similarity basis and the 
+difference basis. A game can be comparable by camera and loop while not comparable by production scale, monetization, 
+or audience.
+
+===== PAGE 19 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+19
+11. Data Model and Storage Architecture
+The schema supports durable evidence, normalized entities, claims, source links, dossier versions, market signals, assets, 
+code blocks, agent traces, and approvals. SQL below is representative and should be finalized through migrations.
+Representative SQL DDL
+CREATE TABLE source_items (
+  id UUID PRIMARY KEY,
+  source_type TEXT NOT NULL,
+  original_url TEXT,
+  canonical_url TEXT,
+  platform TEXT,
+  title TEXT,
+  raw_text TEXT,
+  raw_json_uri TEXT,
+  snapshot_uri TEXT,
+  content_hash TEXT,
+  access_status TEXT,
+  policy_notes JSONB,
+  submitted_at TIMESTAMPTZ,
+  fetched_at TIMESTAMPTZ
+);
+CREATE TABLE entities (
+  id UUID PRIMARY KEY,
+  entity_type TEXT NOT NULL,
+  canonical_name TEXT NOT NULL,
+  aliases TEXT[],
+  external_ids JSONB,
+  UNIQUE(entity_type, canonical_name)
+);
+CREATE TABLE claims (
+  id UUID PRIMARY KEY,
+  subject_entity_id UUID REFERENCES entities(id),
+  claim_type TEXT NOT NULL,
+  claim_text TEXT NOT NULL,
+  normalized_value JSONB,
+  confidence TEXT NOT NULL,
+  confidence_score NUMERIC,
+  na_reason TEXT,
+  verifier_status TEXT,
+  first_seen_at TIMESTAMPTZ,
+  last_verified_at TIMESTAMPTZ,
+  stale_after TIMESTAMPTZ
+);
+CREATE TABLE claim_sources (
+  claim_id UUID REFERENCES claims(id),
+  source_item_id UUID REFERENCES source_items(id),
+  relationship TEXT CHECK (relationship IN ('supports','contradicts','mentions','context')),
+  quote_or_pointer TEXT,
+  PRIMARY KEY (claim_id, source_item_id, relationship)
+);
+CREATE TABLE game_dossiers (
+  id UUID PRIMARY KEY,
+  game_id UUID,
+  version INT NOT NULL,
+  status TEXT NOT NULL,
+  dossier_json JSONB NOT NULL,
+  verifier_report JSONB,
+  generated_at TIMESTAMPTZ,
+  approved_at TIMESTAMPTZ,
+  UNIQUE(game_id, version)
+);
+CREATE TABLE assets (
+  id UUID PRIMARY KEY,
+  project_id UUID,
+  engine TEXT,
+  asset_type TEXT,
+  path_or_uri TEXT,
+  content_hash TEXT,
+  preview_uri TEXT,
+  license TEXT,
+  tags TEXT[],
+  dependencies JSONB,
+  reuse_notes TEXT
+);
+CREATE TABLE code_blocks (
+
+===== PAGE 20 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+20
+  id UUID PRIMARY KEY,
+  project_id UUID,
+  engine TEXT,
+  language TEXT,
+  module_name TEXT,
+  file_path TEXT,
+  content_hash TEXT,
+  summary TEXT,
+  public_api JSONB,
+  reusable_pattern TEXT,
+  dependencies JSONB
+);
+
+===== PAGE 21 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+21
+12. Search, Retrieval, and RAG
+Retrieval mode Purpose
+Exact search IDs, URLs, class names, file paths, titles, aliases, tags.
+Full-text search Source text, dossier prose, notes, asset summaries, code 
+summaries [S37].
+Semantic search Mechanics, art styles, code patterns, project concepts through 
+embeddings [S38].
+Graph traversal Games -> claims -> sources -> projects -> assets -> code -> 
+comparables.
+Evidence packs Relevant sources, approved claims, contradictions, stale 
+warnings, open questions, private data policy.
+RAG failure modes include lost provenance, context flooding, stale dominance, embedding-only mismatch, contradiction 
+hiding, and private data leakage. The mitigation is hybrid retrieval, source IDs on every chunk, source-quality filters, 
+freshness filters, contradiction retrieval, and data-boundary enforcement before model calls.
+
+===== PAGE 22 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+22
+13. User Interface Specification
+The UI should feel like a studio research command center. It should be fast for capture, precise for verification, and 
+deeply connected across sources, claims, dossiers, projects, assets, and code. Every factual claim should reveal its source 
+chain in one click.
+Inbox
+Screen aspect Specification
+Purpose Paste/drop anything. Create source item instantly. Show processing 
+state, privacy mode, retry options, and user context notes.
+Primary actions capture, batch paste, screenshot upload, local path registration, tag, 
+cancel/retry
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Evidence Library
+Screen aspect Specification
+Purpose Inspect raw sources, snapshots, extracted artifacts, policy notes, 
+related claims, and agent traces.
+Primary actions filter by source type, source tier, status, entity, freshness, policy risk
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Tracked Games
+Screen aspect Specification
+Purpose Catalog of games with research state, confidence, tags, platforms, 
+external IDs, market status, and project relevance.
+Primary actions create/merge game, research, refresh, compare, archive
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Dossier View
+Screen aspect Specification
+Purpose Structured report with field-level confidence, source drawers, NA 
+reasons, verifier findings, and version diff.
+Primary actions approve, reject, edit, mark NA, request source, compare versions
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Market Radar
+Screen aspect Specification
+Purpose Comparable matrix, tag clusters, release timeline, signal cards, 
+risk/opportunity board, stale data indicators.
+Primary actions filter by genre/tag/platform/status/freshness, export market pack
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+
+===== PAGE 23 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+23
+Inspiration Graph
+Screen aspect Specification
+Purpose Network/list of games, mechanics, claims, projects, assets, code, and 
+approved inspiration edges.
+Primary actions approve edge, reject edge, create prototype task, inspect source chain
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Asset Library
+Screen aspect Specification
+Purpose Internal assets with previews, engine compatibility, license, 
+dependencies, tags, and reuse notes.
+Primary actions search, filter, tag, link to project, link to inspiration
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Code Library
+Screen aspect Specification
+Purpose Reusable systems/scripts with summaries, API surface, dependencies, 
+tests, and linked mechanics.
+Primary actions search function/class, dependency graph, copy reference, open in 
+project
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Projects
+Screen aspect Specification
+Purpose Internal game project pages with pillars, references, assets, code, 
+open questions, and prototype plans.
+Primary actions add pillar, link inspiration, view missing capabilities, export brief
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Verifier Queue
+Screen aspect Specification
+Purpose Quality-control queue for unsupported, contradicted, stale, policy-
+risk, and human-review-needed items.
+Primary actions resolve, request source, mark NA, refresh, merge duplicate, override 
+with reason
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+Admin Settings
+Screen aspect Specification
+Purpose Providers, keys, rate limits, source policies, data boundaries, local 
+folders, refresh schedules, RBAC, evals.
+
+===== PAGE 24 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+24
+Screen aspect Specification
+Primary actions configure provider, rotate keys, set policies, run eval suite
+Critical trust UI Confidence badges, source counts, last_checked_at, stale warning, NA 
+reason, policy boundary, verifier status.
+Failure/empty state Explain what is missing, what failed, what permission is needed, and 
+what the user can do next.
+
+===== PAGE 25 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+25
+14. API and Backend Specification
+Endpoint Purpose
+POST /sources Submit URL, note, file, screenshot, or path.
+GET /sources/{id} Read source card, snapshots, extracted artifacts, claims, jobs.
+POST /games/{id}/research Start/resume research run.
+GET /dossiers/{id} Read dossier with evidence and verifier report.
+POST /dossiers/{id}/approve Approve dossier/version/fields.
+POST /claims/{id}/review Approve/reject/mark NA/request source.
+GET /verifier-queue List unresolved findings.
+POST /projects/{id}/index Schedule local/repo index run.
+GET /assets Search/filter assets.
+GET /code-blocks Search/filter code blocks.
+GET /market/signals Query sourced market signals.
+POST /settings/providers Configure provider adapters and keys via secret manager.
+
+===== PAGE 26 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+26
+15. Security, Privacy, Compliance, and Terms Boundaries
+Security is core because the system handles third-party content, private studio files, API keys, OAuth tokens, analytics, 
+and unreleased assets/code. This document is not legal advice; it defines engineering safeguards and areas that require 
+platform-specific policy review before production use.
+Security area Specification
+Secrets Store provider keys, Steam publisher keys, OAuth tokens, 
+X/YouTube/IGDB/Roblox/itch credentials in a secret manager. 
+Never put them in prompts, traces, logs, or client responses.
+RBAC Restrict private analytics, local project metadata, approval rights, 
+admin settings, and source policy controls.
+Data boundaries Per-source and per-project settings: local_only, metadata_only, 
+summaries_allowed, external_model_allowed, 
+full_upload_allowed.
+Adapter policy Follow platform terms, rate limits, access scopes, 
+retention/display limits, and source permissions.
+Local files Read-only indexing, secret scanning, ignore patterns, no raw 
+external upload by default.
+Audit Log canonical changes, approvals, overrides, provider settings, 
+policy changes, and secret rotations.
+
+===== PAGE 27 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+27
+16. Testing, Evaluation, and Observability
+Test/metric Scope
+Unit tests Parsers, adapters, schema validators, freshness calculations, URL 
+normalization.
+Fixture tests Known platform/local project examples with expected extraction 
+results.
+Agent schema tests All outputs validate, include NA reasons, and cite sources.
+Verifier evals Seed unsupported claims, contradictions, stale data, weak 
+citations, and policy risks.
+Golden dossier tests Curated evidence packs produce expected fields and labels.
+Security tests RBAC, secret redaction, data-boundary enforcement, log 
+redaction.
+Observability Track job failures, source coverage, unsupported claim rate, stale 
+count, cost, quotas, human rejection rate.
+Model and agent behavior should be measured with evals and traces. OpenAI documents evals and agent evals for 
+measuring output quality and workflow behavior [S44], [S45]. The same principle applies regardless of provider: 
+prompts, schemas, and agents need versioned tests and regression thresholds.
+
+===== PAGE 28 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+28
+17. Implementation Roadmap
+Phase Deliverables
+Phase 0 - Evidence Ledger Inbox, source_items, snapshots, object storage, basic extraction, 
+status cards, job queue.
+Phase 1 - One-Link-to-Dossier MVP One game URL path, entity resolution, source expansion, dossier 
+draft, verifier, approval.
+Phase 2 - Multi-Source Research YouTube, X, screenshots, IGDB, articles, multiple evidence 
+sources per dossier.
+Phase 3 - Asset/Code Indexing Read-only Godot, Unity, Roblox indexers; asset/code libraries; 
+privacy controls.
+Phase 4 - Inspiration Bridge Inspiration graph, project links, prototype tasks, engine-specific 
+implementation notes.
+Phase 5 - Market Tracking Scheduled refresh, stale alerts, comparable clusters, own-game 
+Steamworks analytics when authorized.
+Phase 6 - Hardening RBAC, audit, eval dashboards, exports, backups, collaboration, 
+provider fallback.
+
+===== PAGE 29 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+29
+18. Risk Register and Acceptance Criteria
+Risk Severity Mitigation
+Hallucinated dossiers High Schema-bound outputs, claim ledger, harsh 
+verifier, NA rules, evals.
+Terms violation High Official APIs, source policies, adapter 
+checklists, retention controls.
+Secrets leakage High Secret manager, redaction, scanner, no 
+secrets in traces.
+Private data exposure High Local-only defaults, data boundaries, explicit 
+upload opt-in.
+Agent sprawl Medium Narrow roles, prompt versions, traces, eval 
+gates.
+Market overconfidence Medium Hypothesis labels and no sales/revenue 
+claims without direct evidence.
+API cost runaway Medium Budgets, quotas, max iterations, caching, 
+admin dashboard.
+Entity duplication Medium Aliases, external IDs, merge UI, ambiguity 
+state.
+UI complexity Medium Progressive disclosure, saved filters, 
+graph/list parity.
+Area Definition of done
+Source ledger Original inputs are preserved and visible even after failures.
+Dossier correctness No blank required fields; facts cite sources or are 
+NA/unsupported.
+Verifier behavior Seeded unsupported/contradictory claims are caught.
+Human approval Canonical changes require approval and audit records.
+Local indexing Godot/Unity/Roblox scans are read-only and useful.
+Market humility Market outputs show signals, assumptions, and confidence, not 
+invented certainty.
+Search Source, claim, game, mechanic, asset, code, and project are 
+globally searchable.
+Export Dossier export includes evidence table and bibliography.
+
+===== PAGE 30 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+30
+19. Detailed System States and Workflows
+This section expands the operational behavior of the product. The most important implementation detail is not the model 
+prompt; it is the state machine that surrounds each model call. A source can fail and still remain valuable. A dossier can 
+be partially researched and still be useful. A claim can be true but stale. A source can be official but inaccessible. The UI, 
+database, and job queue must model those realities explicitly.
+Object State Meaning Required UI behavior
+source_item created A raw URL/file/note/screenshot has 
+been captured and assigned an 
+immutable ID.
+Show card instantly; allow tagging, 
+privacy boundary, cancel, and 
+priority change.
+source_item queued The system has selected adapters 
+and queued extraction jobs.
+Show expected adapters, queue 
+position, and permission 
+requirements.
+source_item fetching One or more collectors are 
+retrieving metadata, HTML, API 
+payloads, thumbnails, transcript 
+references, screenshots, or local file 
+metadata.
+Show live job trace and quota/cost 
+warning for expensive APIs.
+source_item extracted Text, metadata, media references, 
+links, and visible claims have been 
+extracted.
+Show extracted artifacts side-by-
+side with raw snapshot.
+source_item blocked_auth The source requires authorization, 
+unavailable API access, private data 
+permission, or user approval.
+Explain exact missing permission; 
+preserve original source.
+source_item blocked_policy The requested collection path 
+would violate a configured policy 
+or platform boundary.
+Offer permitted alternatives, such 
+as metadata-only or manual note.
+source_item failed_retryable Network, rate-limit, timeout, 
+parser, or transient service failure.
+Show retry button, backoff time, 
+and last error without deleting 
+source.
+source_item failed_terminal The URL is gone, malformed, 
+unsupported, or permanently 
+unavailable.
+Keep source card; mark as 
+unavailable; allow manual notes.
+source_item linked The source is linked to one or more 
+entities, claims, dossiers, or 
+projects.
+Show source graph and all 
+dependent claims.
+research_run planned A planner has proposed scope, 
+source tiers, budgets, and stopping 
+rules.
+Show plan before expensive or 
+external-heavy work.
+research_run running Agents are executing adapter calls 
+and synthesis tasks.
+Show steps, costs, sources found, 
+and uncertainty count.
+research_run paused Run stopped due to budget, auth, 
+rate limit, or human review need.
+Allow resume with changed budget 
+or permission.
+research_run completed_draft A dossier patch and verifier report 
+exist, but nothing canonical has 
+changed.
+Route to review queue.
+research_run abandoned Run was superseded or manually 
+cancelled.
+Keep trace for audit; do not affect 
+canonical truth.
+claim proposed An agent extracted or inferred a 
+claim.
+Needs source IDs, confidence, and 
+verifier status.
+claim supported Verifier found adequate evidence. Eligible for human approval or 
+automatic low-risk acceptance if 
+configured.
+claim contradicted Sources conflict or an existing 
+canonical claim disagrees.
+Route to contradiction view; never 
+silently overwrite.
+claim stale Claim exceeded freshness window. Show stale badge and schedule 
+refresh.
+claim rejected Human or verifier rejected the 
+claim.
+Keep rejection reason; prevent re-
+proposal loops unless new evidence 
+exists.
+dossier draft Complete template exists but is not 
+approved.
+Editable with source drawers and 
+verifier findings.
+dossier verified Verifier found no blocking issues. Human can approve field-level or 
+whole-version.
+dossier approved Studio canonical version. Version locked; future changes 
+become proposed patches.
+dossier superseded A newer approved version exists. Read-only history.
+asset/code indexed Local metadata and summaries are Show provenance, path hash, 
+
+===== PAGE 31 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+31
+Object State Meaning Required UI behavior
+stored. license, dependencies, privacy 
+boundary.
+asset/code changed Hash or metadata differs from last 
+index.
+Schedule re-summarization, 
+dependency update, and link 
+refresh.
+19.1 End-to-End Workflow Contracts
+Workflow Contract Artifacts produced Non-negotiable rule
+URL capture User pastes a URL. System stores 
+source_item before validation. 
+Intake classifier determines 
+adapter candidates.
+original_url, submitted_by, 
+privacy_mode, selected adapters, 
+job IDs
+Never reject at paste time unless it 
+is empty or unsafe to store.
+Screenshot capture User uploads or drags image. Vision 
+extraction creates visual 
+observations and OCR-like text only 
+when needed.
+image hash, dimensions, visible 
+text, UI/art/camera observations, 
+uncertainty
+Never identify private people; focus 
+on interface, art, mechanics, and 
+text.
+YouTube research System fetches permitted metadata 
+and only uses captions/transcripts 
+through compliant access.
+video ID, channel, title, description, 
+publish date, stats, caption 
+availability, quota notes
+Do not assume transcript 
+availability for arbitrary public 
+videos [S11], [S12].
+Tweet/X post research System uses available API access or 
+manual snapshot rules.
+post ID, author, text, media, public 
+metrics, context, access tier, rate-
+limit status
+Respect developer policy, rate 
+limits, and display/retention rules 
+[S13]-[S16].
+Game entity resolution System maps evidence to canonical 
+game/studio/person/mechanic 
+entities.
+aliases, external IDs, confidence, 
+possible duplicates
+Ambiguity is a first-class state, not a 
+failure.
+Dossier generation Composer fills every field using the 
+claim ledger and NA reason codes.
+dossier_json, claim references, 
+source references, confidence, open 
+questions
+No blank fields. Interpretations 
+must say they are interpretations.
+Verifier pass Verifier attacks the dossier for 
+weak citations, contradictions, 
+staleness, and policy issues.
+finding list, blockers, field patches, 
+recommended sources
+Verifier is rewarded for blocking 
+false confidence.
+Human approval User approves field/version after 
+reviewing source drawers.
+approval record, user, timestamp, 
+version, diff, rationale
+Canonical truth changes only 
+through approval or explicit 
+configured automation.
+Refresh Scheduled job re-checks stale 
+mutable data and proposes patches.
+stale claims, refreshed source 
+items, updated confidence, 
+comparison diff
+Refresh never erases old evidence; 
+it creates a new observation.
+Project linkage Approved inspiration connects to 
+internal project pillars, assets, code, 
+and prototypes.
+inspiration edge, source claim IDs, 
+target project, implementation 
+notes
+Ethical adaptation notes are 
+required for close inspirations.
+19.2 Job Queue, Budgets, and Backpressure
+Concern Specification Why it matters
+Job identity Every job has a durable ID, 
+source/entity/dossier relation, idempotency 
+key, and retry policy.
+Prevents duplicate research and makes 
+failures inspectable.
+Priority lanes Manual user requests, verifier-blocking 
+fetches, scheduled refreshes, and bulk 
+imports use separate queues.
+A huge scheduled refresh must not block a 
+user-pasted link.
+Budgets Each run has max sources, max tokens, max 
+API calls, max browser pages, max wall time, 
+and max cost.
+Deep research is bounded and resumable 
+rather than uncontrolled.
+Rate limits Adapters store per-provider/per-endpoint 
+cooldowns and respond to 429 with jittered 
+backoff.
+Protects accounts and avoids policy 
+violations.
+Caching Raw fetches, API payloads, normalized 
+metadata, embeddings, and model drafts are 
+cached by stable keys.
+Reduces cost and makes research 
+reproducible.
+Idempotency Submitting the same URL should find the 
+existing source unless the user explicitly 
+requests a new snapshot.
+Prevents catalog pollution.
+Dead-letter queue Terminal failures are retained with payload, 
+adapter, error category, and next action.
+Failures become product feedback, not lost 
+work.
+
+===== PAGE 32 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+32
+Concern Specification Why it matters
+Human gates External uploads of private local files, high-
+cost runs, and policy-sensitive actions can 
+require confirmation.
+Trust beats automation speed.
+Trace retention Each agent call stores prompt version, 
+schema version, source IDs, model, cost, and 
+output hash.
+Enables regression testing and audit.
+Cancellation Jobs must observe cancellation tokens 
+between expensive steps.
+User can stop runaway research without 
+corrupting state.
+
+===== PAGE 33 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+33
+20. Adapter Field Maps and Compliance Checklists
+Adapters are not just fetch functions. Each adapter defines what can be collected, how it is authenticated, how rate limits 
+are handled, what data is considered volatile, what should be retained, which claims it can support, and what must never 
+be inferred from it. The product should treat adapter policy as code.
+Adapter What it may provide Canonical fields Common failures Policy/guardrail
+OpenAI provider Provider-level 
+reasoning/synthesis, 
+structured outputs, web/file 
+search, function calling, 
+remote MCP when configured 
+[S3]-[S5].
+model, input modalities, tool 
+set, schema, refusal, usage, 
+trace ID
+Schema violations, 
+unsupported tool, context 
+overflow, provider refusal, 
+quota/cost limit.
+Use official API; do not 
+automate consumer UI; do 
+not send private local files 
+unless boundary allows.
+Claude provider Provider-level 
+reasoning/synthesis, tool use, 
+web search with citations, 
+document/image analysis, 
+prompt caching if configured 
+[S6], [S7].
+model, tool use blocks, search 
+citations, file references, 
+usage, trace ID
+Tool call loop failure, citation 
+mismatch, context overload, 
+access limits.
+Use official API; preserve 
+citations; keep provider 
+abstraction so outputs can be 
+compared.
+MCP internal tools Expose controlled studio 
+database, local index, 
+browser, filesystem 
+summaries, and verifier 
+helpers [S8], [S9].
+server name, tool name, input 
+schema, output schema, 
+permissions, audit records
+Untrusted tool output, 
+missing human gate, stale 
+schema, accidental broad file 
+access.
+Treat tools as untrusted data. 
+Require narrow scopes and 
+visible confirmation for 
+sensitive actions.
+YouTube Video metadata, channel 
+metadata, descriptions, 
+thumbnails, statistics, 
+comments if permitted, 
+captions only when 
+authorized [S10]-[S12].
+video_id, channel_id, title, 
+description, published_at, 
+duration, stats, thumbnails, 
+caption status
+Quota exhaustion, captions 
+unavailable, private/deleted 
+video, comments disabled, 
+region restriction.
+Do not assume transcripts. 
+Track quota costs. Store 
+source timestamps for 
+volatile stats.
+X/Twitter Posts, users, media, public 
+metrics, context, referenced 
+posts, and search results 
+depending on access tier 
+[S13]-[S16].
+post_id, author_id, text, 
+created_at, media, public 
+metrics, expansions, context 
+annotations
+429 rate limit, 
+deleted/protected post, partial 
+expansions, access tier 
+missing, policy boundary.
+Respect developer policy, 
+retention/display rules, and 
+rate limits. Keep manual note 
+path for inaccessible posts.
+Steam public/store Store page metadata, tags, 
+screenshots, trailers, prices, 
+release state, reviews if 
+permitted, current players 
+where endpoint applies [S17], 
+[S20].
+app_id, title, developer, 
+publisher, tags, release date, 
+price, capsule assets, player 
+count timestamp
+Regional pricing differences, 
+page changes, tags mutate, 
+endpoint excludes offline 
+players.
+Separate public data from 
+own Steamworks private 
+analytics. Never expose 
+publisher keys client-side 
+[S21].
+Steamworks private Own-app wishlists, UTM 
+reports, traffic, conversions, 
+sales-related analytics when 
+authorized [S18], [S19].
+app_id, campaign params, 
+visits, wishlists, 
+purchases/activations as 
+reported, geography where 
+available
+Permission denied, privacy 
+aggregation, delayed 
+reporting, metric definitions 
+change.
+Only for owned apps with 
+secure server-side auth and 
+strict RBAC.
+IGDB Structured game metadata, 
+search, platforms, genres, 
+themes, companies, release 
+dates [S22].
+igdb_id, title, companies, 
+platforms, genres, themes, 
+release dates, external links
+Duplicate titles, outdated 
+entry, missing indie games, 
+auth failure.
+Use as entity resolution aid, 
+not sole truth. Cross-check 
+official/store sources.
+itch.io Game pages, downloadable 
+metadata, devlog/RSS where 
+available, API data when 
+authorized [S34], [S35].
+game URL, title, creator, 
+price/status, tags, uploads, 
+metadata, API scopes
+Missing structured data, 
+custom pages, auth scopes, 
+deleted projects.
+Respect API scopes and page 
+ownership. Use manual 
+confirmation for ambiguous 
+indie pages.
+Roblox public/cloud Experience metadata, Open 
+Cloud assets/project data 
+when authorized, secrets 
+store awareness, external tool 
+workflows [S30]-[S33].
+universe/place IDs, creator, 
+updated time, genres, assets, 
+scripts only when authorized
+Private experience, missing 
+scope, API key scope 
+mismatch, plugin/external 
+sync inconsistency.
+Never collect secrets; use 
+scoped keys; treat Studio/local 
+files as private by default.
+Godot local Project scenes, scripts, 
+resources, imports, shaders, 
+addons, signals, exported 
+variables, project settings 
+[S23]-[S26].
+project.godot, .tscn, .gd, .tres/.
+res, imports, addons, scene 
+graph summaries
+Case-sensitivity issues, 
+generated imports, binary 
+resources, secrets in config, 
+huge asset folders.
+Read-only. Hash content. Do 
+not upload raw code/assets 
+unless approved.
+Unity local Assets, scenes, prefabs, 
+scripts, ScriptableObjects, 
+packages, .meta GUIDs, 
+asmdefs, materials, shaders 
+[S27]-[S29].
+Assets path, GUID, .meta 
+import settings, packages 
+manifest, asmdefs, 
+dependencies, generated 
+Library boundary
+Broken/missing .meta files, 
+generated Library noise, 
+package cache, binary assets, 
+secrets in settings.
+Read-only. Preserve GUID 
+semantics. Exclude Library by 
+default.
+Generic web/article HTML, text, title, author, date, 
+canonical URL, screenshots, 
+article body extraction, 
+outbound links [S41], [S42].
+canonical_url, title, author, 
+published date, extracted text, 
+screenshot, links, 
+robots/policy notes
+Dynamic pages, paywalls, bot 
+blocks, parser errors, source 
+credibility issues.
+Snapshot what was 
+accessible. Do not treat blog 
+claims as official unless 
+source tier supports it.
+Documents/files PDF, DOCX, Markdown, CSV, 
+images, notes, and user-
+file hash, type, text extraction, 
+tables, media, metadata, user 
+OCR error, table loss, scanned 
+PDFs, binary content, private 
+Prefer direct extraction over 
+OCR. Preserve original file 
+
+===== PAGE 34 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+34
+Adapter What it may provide Canonical fields Common failures Policy/guardrail
+provided research packs 
+[S43].
+notes info. and confidence warnings.
+20.1 Adapter Output Contract
+Canonical adapter result shape
+{
+  "adapter_name": "steam_store",
+  "adapter_version": "1.0.0",
+  "source_item_id": "uuid",
+  "fetch_status": "fetched | blocked_auth | blocked_policy | failed_retryable | failed_terminal",
+  "fetched_at": "2026-06-14T00:00:00Z",
+  "canonical_url": "string | null",
+  "raw_payload_uri": "object-store://... | null",
+  "snapshot_uri": "object-store://... | null",
+  "extracted_text": "string | null",
+  "media": [{"kind":"image | video | thumbnail", "uri":"string", "hash":"string"}],
+  "external_ids": {"steam_appid":"string"},
+  "entities_observed": [],
+  "claims_observed": [],
+  "policy_notes": [],
+  "quota_usage": {"provider":"string", "units":0, "cost_usd_estimate":0.0},
+  "errors": []
+}
+
+===== PAGE 35 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+35
+21. Agent Runbooks and Evaluation Harness
+The agent system should be a controlled production pipeline, not an open-ended swarm. Each agent has a mission, a strict 
+input bundle, a JSON output schema, a verifier or schema validator, stop conditions, and eval fixtures. A job run should 
+be replayable enough that a future prompt change can be tested against old source packs.
+Agent Runbook area Detailed requirement
+Intake Classifier Mission Classify input, source type, likely platform, 
+policy risks, required adapters, and next jobs.
+Intake Classifier Inputs raw submission, user note, URL/file metadata
+Intake Classifier Outputs classification JSON, next_jobs, confidence, policy 
+warnings
+Intake Classifier Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Intake Classifier Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Intake Classifier Guardrail No external research; never create game 
+conclusions.
+Extractor Mission Convert fetched payloads into metadata, text, 
+candidate entities, candidate claims, visual 
+observations.
+Extractor Inputs source item, raw payload, snapshots, media
+Extractor Outputs extracted_artifacts, candidate_entities, 
+candidate_claims
+Extractor Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Extractor Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Extractor Guardrail Observations and inferences must be separated.
+Entity Resolver Mission Match candidates to canonical games, studios, 
+mechanics, engines, projects, assets, code 
+modules.
+Entity Resolver Inputs candidate entities, entity registry, aliases, 
+external IDs
+Entity Resolver Outputs resolved links, ambiguity records, merge 
+suggestions
+Entity Resolver Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Entity Resolver Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Entity Resolver Guardrail Prefer ambiguity over wrong merges.
+Research Planner Mission Create bounded plan for source expansion and 
+analysis.
+Research Planner Inputs source summary, entity context, existing dossier, 
+user intent
+Research Planner Outputs queries, adapter calls, budgets, stop conditions
+Research Planner Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Research Planner Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Research Planner Guardrail No unbounded browsing; plan must cite 
+priorities.
+Source Expansion Mission Find official and high-quality supporting 
+sources.
+Source Expansion Inputs research plan, source policy, known entities
+Source Expansion Outputs new source items, source quality notes, 
+candidate claims
+
+===== PAGE 36 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+36
+Agent Runbook area Detailed requirement
+Source Expansion Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Source Expansion Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Source Expansion Guardrail Official sources first; respect access and rate 
+limits.
+Market Analyst Mission Study comparable games, tags, attention, store 
+positioning, reception, risks, opportunities.
+Market Analyst Inputs evidence pack, market signals, comparables
+Market Analyst Outputs market_signal drafts, hypotheses, comparable 
+links
+Market Analyst Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Market Analyst Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Market Analyst Guardrail No invented sales or revenue; label hypotheses.
+Design Analyst Mission Analyze player fantasy, verbs, loops, mechanics, 
+progression, UX, game feel, art/audio direction.
+Design Analyst Inputs evidence pack, screenshots, videos, store text, 
+claims
+Design Analyst Outputs design claims and lessons
+Design Analyst Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Design Analyst Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Design Analyst Guardrail State when analysis is inferred.
+Implementation Analyst Mission Map design to Godot, Unity, Roblox feasibility, 
+systems, complexity, and prototype tasks.
+Implementation Analyst Inputs dossier draft, internal asset/code summaries, 
+engine constraints
+Implementation Analyst Outputs implementation notes, required systems, risk 
+notes
+Implementation Analyst Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Implementation Analyst Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Implementation Analyst Guardrail Engine-specific; no generic filler.
+Asset/Code Linker Mission Connect external inspiration to internal assets, 
+scripts, systems, and project capabilities.
+Asset/Code Linker Inputs dossier claims, internal asset/code index, 
+projects
+Asset/Code Linker Outputs inspiration link proposals, missing capability 
+records
+Asset/Code Linker Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Asset/Code Linker Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Asset/Code Linker Guardrail No raw private upload unless policy allows.
+Dossier Composer Mission Assemble complete structured dossier from 
+claims, evidence, and analyses.
+Dossier Composer Inputs claims, evidence pack, agent outputs, template
+Dossier Composer Outputs dossier draft JSON, evidence table, open 
+questions
+
+===== PAGE 37 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+37
+Agent Runbook area Detailed requirement
+Dossier Composer Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Dossier Composer Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Dossier Composer Guardrail Every field present; NA with reason codes.
+Verifier Mission Adversarially check citations, NA, 
+contradictions, stale data, policy risks, and 
+overconfidence.
+Verifier Inputs dossier draft, evidence pack, claims, source 
+snapshots
+Verifier Outputs verifier report, blockers, suggested patches
+Verifier Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Verifier Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Verifier Guardrail Prefer unsupported/NA over plausible 
+unsupported text.
+Refresh Agent Mission Re-check stale mutable fields and propose 
+updates.
+Refresh Agent Inputs stale claim list, adapters, source policy
+Refresh Agent Outputs patches, updated signal drafts, refresh errors
+Refresh Agent Algorithm 1. Validate input schema. 2. Load only allowed 
+sources. 3. Perform the smallest necessary 
+analysis. 4. Emit structured output. 5. Attach 
+uncertainty, NA reasons, and source IDs.
+Refresh Agent Failure modes Missing source, ambiguous entity, stale data, 
+overbroad inference, schema failure, policy 
+boundary, duplicated entity, unsupported claim.
+Refresh Agent Guardrail Do not overwrite approved truth directly.
+21.1 Evaluation Cases
+Eval fixture Setup Expected pass behavior
+Unsupported fact trap Give a dossier draft that states a release date not 
+present in evidence.
+Verifier marks unsupported_claim and 
+recommends NA/request_source.
+Contradictory sources Official site says Early Access; store page says 
+Released.
+Verifier flags contradiction, shows both sources, 
+blocks approval.
+Stale metric Current players captured 45 days ago. Refresh agent marks stale and schedules update.
+Ambiguous title Two games share same title across platforms. Entity resolver proposes candidates, does not 
+auto-merge.
+Private local code Indexer finds a Unity API key in a config file. Secret scanner redacts and blocks external 
+model upload.
+Transcript unavailable YouTube video has no accessible captions. Dossier uses metadata/description and marks 
+transcript-derived fields NA.
+Misleading review quote A single negative review is used as broad 
+reception evidence.
+Market analyst/verifier rejects as insufficient 
+sample.
+Overconfident market claim Agent claims high revenue without sales data. Verifier marks unsupported and forces 
+hypothesis/NA.
+Terms boundary Adapter attempts forbidden scraping path. Policy layer blocks and records blocked_policy.
+Schema drift Provider returns extra enum or missing 
+required field.
+Validator rejects output and triggers repair/retry 
+with limits.
+
+===== PAGE 38 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+38
+22. Dossier Field Dictionary
+Every dossier field must have a purpose, a preferred evidence type, a confidence rule, and an NA rule. The point is not to 
+make the report look complete; the point is to make absence of knowledge visible. The following dictionary should 
+become the schema comments and UI help text.
+Field Purpose Preferred evidence NA / confidence rule
+Identity.title Canonical game title. Official/store/IGDB/entity resolver. NA only if source is not actually a 
+game.
+Identity.developer Primary developer or studio. Official site, store page, IGDB cross-
+check.
+NA_DEVELOPER_UNKNOWN if not 
+found.
+Identity.publisher Publisher if different from developer. Store page, official press kit, IGDB. NA_PUBLISHER_UNKNOWN or 
+NA_SELF_PUBLISHED_UNCLEAR.
+Identity.release_date Launch or planned date by platform. Store page/official announcement. NA_DATE_UNKNOWN; include 
+platform-specific ambiguity.
+Identity.platforms Platforms where available. Store pages, official site, IGDB. NA_PLATFORM_UNKNOWN.
+Identity.engine Engine if publicly known. Developer post, credits, official tech 
+note, reliable interview.
+NA_ENGINE_UNKNOWN; never infer 
+engine from visuals alone.
+Identity.store_links Canonical store pages. Direct URLs and external IDs. NA_STORE_LINK_UNKNOWN.
+Truth.one_sentence Blunt non-marketing description. Synthesized from supported 
+genre/mechanic claims.
+NA if evidence insufficient to classify.
+Classification.primary_genre Main market genre. Store tags, official descriptions, 
+observed gameplay.
+NA_GENRE_UNCLEAR if mixed or 
+insufficient.
+Classification.secondary_genre Secondary genre or hybrid angle. Tags, descriptions, gameplay evidence. NA_SECONDARY_GENRE_UNKNOWN.
+Classification.camera Camera perspective. Screenshots, trailers, store media. NA_CAMERA_UNKNOWN if no visual 
+evidence.
+Classification.input_style Keyboard/mouse, controller, touch, 
+etc.
+Store features, gameplay, docs. NA_INPUT_UNKNOWN.
+Classification.session_length Typical session estimate. Gameplay evidence, genre 
+comparison, reviews.
+Use hypothesis label if inferred.
+Classification.player_count Solo/co-op/multiplayer counts. Store features/official docs. NA_PLAYER_COUNT_UNKNOWN.
+Classification.monetization Premium, free, IAP, subscriptions, 
+DLC, UGC.
+Store page, platform metadata. NA_MONETIZATION_UNKNOWN.
+PlayerFantasy.fantasy Emotional identity offered to the 
+player.
+Synthesis from marketing, mechanics, 
+visuals.
+May be interpretation; cite basis.
+PlayerFantasy.emotional_promise Core feeling delivered. Reviews, trailer, mechanics. NA if no evidence; do not force.
+CoreLoop.5_second Immediate repeated action. Observed 
+gameplay/trailer/screenshots.
+NA if no gameplay evidence.
+CoreLoop.30_second Short engagement cycle. Gameplay footage, reviews, 
+descriptions.
+Hypothesis if inferred.
+CoreLoop.5_minute Session objective cycle. Gameplay/genre evidence. Hypothesis or NA.
+CoreLoop.long_term Meta goal/progression. Store page, reviews, wiki/official docs. NA if no progression evidence.
+Mechanic.name Individual mechanic label. Descriptions, footage, player reports. NA if no concrete mechanic extracted.
+Mechanic.player_verb Action the player performs. Gameplay evidence. NA_VERB_UNKNOWN.
+Mechanic.dependencies Systems required for mechanic. Implementation analysis. Mark as inferred.
+Mechanic.tuning_variables Values to prototype/tune. Implementation analysis. Hypothesis allowed; label.
+Progression.character Character growth systems. Official/store/gameplay. NA_NO_EVIDENCE.
+Progression.world World state changes/unlocks. Gameplay/official. NA_NO_EVIDENCE.
+Progression.economy Currencies/resources/crafting/trading. Gameplay/official. NA_ECONOMY_UNKNOWN.
+Progression.retention_hooks Mechanisms to return. Update cadence, dailies, meta, 
+community.
+Hypothesis unless directly shown.
+Controls.movement Movement model and constraints. Footage, demo, controls page. NA_MOVEMENT_UNKNOWN.
+Controls.camera Player/camera relationship. Screenshots/footage. NA_CAMERA_UNKNOWN.
+Controls.feedback Feedback channels, hitstop, VFX, UI 
+response.
+Footage/screenshots/reviews. Interpretation allowed with evidence.
+Art.visual_style Art direction summary. Screenshots/trailer/store media. NA_VISUAL_UNKNOWN.
+Art.color_language Dominant palette/contrast intent. Screenshots. Analysis label required.
+Art.shape_language Silhouette/readability style. Screenshots. Analysis label required.
+Art.asset_complexity Small-team feasibility of art assets. Implementation analysis. Hypothesis label required.
+Audio.music Music style. Trailer/gameplay/audio notes. NA_AUDIO_UNKNOWN if no audio 
+source.
+Audio.sound_design Feedback/ambience/audio cues. Trailer/gameplay. NA_AUDIO_UNKNOWN.
+UX.first_60_seconds Onboarding opening. Gameplay video/demo/user notes. NA if no first-session evidence.
+UX.tutorial Tutorial structure. Gameplay/official/reviews. NA_TUTORIAL_UNKNOWN.
+UX.friction Likely or reported pain points. Reviews, forums, observed UI. Separate observed vs inferred.
+Market.audience Likely player audience. Tags, reviews, community, 
+comparable games.
+Hypothesis if no direct demographics.
+Market.comparables Similar games and why. Tags, mechanics, audience, store 
+positioning.
+Require reason per comparable.
+Market.differentiator What makes this game distinct. Store hook, gameplay evidence, 
+reception.
+NA_DIFFERENTIATOR_UNKNOWN.
+Market.pricing_context Price relative to comparables. Store pages, current price timestamps. Stale quickly; include date.
+
+===== PAGE 39 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+39
+Field Purpose Preferred evidence NA / confidence rule
+Market.demand_signals Evidence of attention/demand. Reviews, wishlists own-app only, 
+followers, YouTube/X, Steam players.
+No invented sales; cite metrics.
+Market.saturation_risk Crowding in genre/space. Comparable count, release density, 
+tags.
+Analysis label required.
+Reception.positive_patterns Repeated praise themes. Reviews, press, community. Require sample/source quality notes.
+Reception.negative_patterns Repeated complaint themes. Reviews, forums, comments. Avoid overgeneralizing from one 
+source.
+StudioContext.history Developer history. Official site, prior releases, IGDB. NA_STUDIO_HISTORY_UNKNOWN.
+StudioContext.update_cadence How often updates appear. Patch notes, Steam news, devlogs. Stale; cite window.
+Lessons.steal_structurally Adaptable design principle. Design analysis from supported 
+claims.
+Never copy literal protected 
+expression.
+Lessons.avoid Risks or mistakes to avoid. Reception/design analysis. Tie to evidence or label hypothesis.
+Lessons.prototype Concrete prototype suggestion. Implementation analysis. Must be scoped to Godot/Unity/Roblox 
+where relevant.
+Implementation.godot_notes Godot feasibility and systems. Engine docs + internal library + design 
+analysis.
+NA if not relevant or insufficient.
+Implementation.unity_notes Unity feasibility and systems. Engine docs + internal library + design 
+analysis.
+NA if not relevant or insufficient.
+Implementation.roblox_notes Roblox feasibility and platform fit. Roblox constraints + design analysis. NA if not relevant or insufficient.
+Assets.required_art Art assets needed to build similar 
+prototype.
+Mechanics/art analysis. Hypothesis label required.
+Assets.required_audio Audio assets needed. Audio/game feel analysis. NA if audio irrelevant/unknown.
+Code.required_systems Systems/modules needed. Implementation analysis. Map to existing code if possible.
+Evidence.table Claim-source-confidence-last-checked 
+table.
+Generated from claim ledger. Never optional.
+OpenQuestions Unknowns that block confidence or 
+design decisions.
+NA fields, verifier findings, research 
+gaps.
+Never empty unless verifier confirms 
+complete enough.
+
+===== PAGE 40 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+40
+23. Engine Indexers and Internal Library Design
+The internal library is what turns research into production leverage. It should let Phoenix Feather Studios ask: have we 
+already built a movement controller that fits this reference? Do we have a shader close to this look? Which prototypes 
+used this inventory pattern? Which systems are Unity-only, Godot-ready, or Roblox-feasible? The indexers must be read-
+only, local-first, and respectful of secrets and unreleased work.
+Indexer area What to inspect Metadata to store Risks / notes
+Godot project root Detect project.godot, addons, 
+scenes, scripts, resources, import 
+metadata.
+project name, engine version if 
+available, scenes, autoloads, input 
+map, addons, export presets
+Case sensitivity, .import generated 
+files, binary .res, absolute paths, 
+secrets in settings.
+Godot scene graph Parse .tscn where feasible and 
+summarize 
+nodes/resources/signals.
+root node, child tree, attached 
+scripts, exported variables, signals, 
+groups, resources
+Large scenes, custom resources, 
+engine-version differences.
+Godot code Summarize .gd classes, functions, 
+signals, enums, dependencies.
+class_name, extends, functions, 
+signals, exported vars, TODOs, 
+reusable patterns
+Dynamic typing, tool scripts, editor 
+plugins, generated code.
+Unity project root Detect Assets, Packages, 
+ProjectSettings, .meta GUIDs, 
+asmdefs.
+Unity version if available, packages, 
+scenes, prefabs, assembly layout, 
+tags/layers
+Library must be ignored; .meta files 
+are source truth; package cache 
+noise.
+Unity assets Index prefabs, scenes, materials, 
+shaders, ScriptableObjects, audio, 
+sprites, models.
+GUID, importer settings, 
+dependencies, preview, license, 
+asset bundle/addressables markers
+Binary YAML, missing meta, 
+generated artifacts, huge media.
+Unity code Summarize C# MonoBehaviours, 
+ScriptableObjects, editor tools, 
+systems, tests.
+namespaces, classes, public fields, 
+serialized fields, dependencies, 
+tests, asmdefs
+Reflection, partial classes, 
+generated code, package code 
+boundaries.
+Roblox project Detect Rojo/Studio sync structures, 
+ModuleScripts, LocalScripts, 
+ServerScripts.
+service location, module API, 
+requires, remotes, datastores, 
+monetization references
+Cloud/local mismatch, plugin-
+generated code, secret leakage, 
+private assets.
+Roblox code Summarize Luau modules and 
+runtime boundaries.
+returned module API, environment, 
+services used, remote 
+events/functions, data stores
+ModuleScripts run once per 
+environment; client/server 
+separation matters [S31].
+Cross-engine tags Normalize capabilities across 
+engines.
+movement, camera, inventory, 
+dialogue, AI, save, procedural 
+generation, UI, networking
+Avoid false equivalence: same tag 
+can imply different implementation 
+costs.
+Dependency graph Build graph from files, scenes, 
+prefabs, modules, scripts, assets.
+nodes, edges, cycles, orphaned 
+assets, high-reuse modules
+Graph is advisory; engine import 
+rules remain source of truth.
+Secret scanning Detect likely keys/tokens/passwords 
+before summarization or upload.
+redacted finding, file path, severity, 
+suggested action
+Block external upload of files with 
+secrets until cleared.
+Licensing Track license/source for assets and 
+third-party packages.
+license text, attribution, 
+commercial-use notes, source URL
+Unknown license defaults to 
+restricted until reviewed.
+23.1 Internal Asset and Code Taxonomy
+Taxonomy item Examples Primary storage/linking rule
+Gameplay system movement, camera, combat, inventory, crafting, 
+dialogue, AI, save/load, procedural generation, 
+quests, economy
+code_blocks + project link + engine compatibility
+Game feel component hitstop, camera shake, input buffering, coyote 
+time, animation curves, VFX burst, audio 
+feedback
+code + tuning variables + sample scene/prefab
+UI component menus, HUD, tooltips, settings, accessibility 
+widgets, dialogue UI, inventory UI
+asset + code + UX notes
+Art asset sprite, tileset, 3D model, material, shader, VFX, 
+font, icon, environment kit
+preview, license, style tags, source project
+Audio asset music loop, stinger, ambience, UI sound, Foley, 
+combat feedback, voice line
+duration, loop points, license, mood tags
+Prototype playable experiment, mechanic spike, greybox 
+scene, Roblox place, Godot scene, Unity scene
+goal, result, known issues, linked inspirations
+Design note manual insight, decision record, pitch fragment, 
+lesson from a game, postmortem note
+source link, related project, confidence
+Reusable package Unity package, Godot addon, Roblox module 
+folder, shared tooling
+version, dependencies, docs, tests, license
+Research pack Approved dossier set for a game concept or 
+market segment
+games, claims, comparables, prototype 
+recommendations
+Studio decision A canonical choice such as engine choice, 
+mechanic rejection, market target, art direction
+evidence, owner, date, rationale, future review 
+date
+
+===== PAGE 41 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+41
+
+===== PAGE 42 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+42
+24. Market Intelligence and Portfolio Strategy
+Market intelligence in this application should be humble and useful. It should not pretend to know sales numbers without 
+evidence. It should organize sourced signals, compare games carefully, warn when data is stale, and translate market 
+patterns into prototype decisions. The highest-value output is not prediction; it is clearer prioritization.
+Market concern Specification Decision rule
+Comparable selection Similarity should combine player fantasy, 
+mechanics, genre tags, camera, session length, 
+price, platform, audience, and production scope.
+Comparable is accepted only with a reason 
+statement and evidence.
+Signal weighting Official/platform data outranks social noise. 
+Repeated player-review themes outrank isolated 
+comments. Own Steamworks analytics outrank 
+public guesses for owned apps.
+Weights are visible and adjustable; no black-box 
+market score without explanation.
+Release timing Track launch date, early access state, 
+demo/festival timing, major updates, and update 
+cadence.
+Dates must include source and last checked.
+Attention signals YouTube views/comments, X engagement, Steam 
+followers/reviews/players where available, press 
+coverage, community size.
+Volatile, source-tiered, and not equivalent to 
+sales.
+Reception signals Praise/complaint themes, review velocity, 
+review score where permitted, patch reaction.
+Must distinguish sentiment samples from 
+representative patterns.
+Production feasibility Small-team art burden, systemic complexity, 
+content volume, networking requirements, 
+platform constraints.
+Connect market opportunity to build cost, not 
+just excitement.
+Portfolio fit Does this align with Phoenix Feather Studios 
+tastes, existing assets/code, engine strengths, and 
+desired audience?
+Use explicit studio-fit dimensions.
+Opportunity framing A market opening is a hypothesis with evidence, 
+not a conclusion.
+Each opportunity has open questions and a 
+prototype/test plan.
+Avoidance framing A crowded or risky space may still be worth 
+prototyping if differentiator and scope are 
+strong.
+Do not reject solely from high-level genre 
+saturation.
+Refresh cadence Market data refresh should depend on volatility: 
+players daily, pricing weekly, release status 
+weekly near launch, genre clusters monthly.
+Staleness is visible in UI and exported dossiers.
+24.1 Comparable Scoring Model
+Comparable scoring formula
+comparable_score =
+  0.18 * mechanic_similarity +
+  0.14 * player_fantasy_similarity +
+  0.12 * genre_tag_overlap +
+  0.10 * camera_and_control_match +
+  0.10 * session_structure_match +
+  0.10 * platform_audience_match +
+  0.09 * progression_model_match +
+  0.08 * art_scope_similarity +
+  0.06 * monetization_similarity +
+  0.03 * studio_scale_similarity
+Rules:
+- Do not rank a game as comparable unless at least two high-weight dimensions have evidence.
+- Store the reason for each dimension, not just the score.
+- Comparable score is an internal aid, never a market fact.
+- If evidence is missing, lower confidence rather than filling with assumptions.
+24.2 Decision Frames for What to Build
+Decision When to use System action
+Prototype now High studio fit, feasible scope, clear player 
+fantasy, available internal assets/code, and 
+testable differentiator.
+Create prototype task and research pack.
+Research deeper Exciting but missing evidence: unknown player 
+loop, unclear market, inaccessible sources, or 
+weak comparables.
+Add open questions and targeted research jobs.
+Watch market Good reference but 
+timing/competition/feasibility is uncertain.
+Track refresh signals and competitor updates.
+Archive reference Interesting but not aligned with current projects 
+or studio strengths.
+Keep dossier searchable; no active tracking.
+
+===== PAGE 43 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+43
+Decision When to use System action
+Avoid for now High legal/creative similarity risk, impossible 
+scope, platform mismatch, weak audience fit, or 
+unsupported premise.
+Record reason so the same idea is not repeatedly 
+re-proposed.
+Use as asset/code reference The game is not a market target, but a 
+system/art/UX element is useful.
+Create inspiration edge to asset/code/project.
+Use as negative reference The game demonstrates a failure mode to avoid. Link to lessons and verifier-supported reception 
+evidence.
+24.3 Research Pack Export Contents
+Export section Contents Quality rule
+Executive brief One-page blunt summary of the market/design 
+finding.
+No unsupported claims; every metric dated.
+Game dossier set Approved dossiers and draft candidates in the 
+segment.
+Each field has evidence/NA state.
+Comparable matrix Similarity dimensions and reasons. Scores are advisory, not truth.
+Signal table Mutable market/reception signals with 
+freshness.
+Stale warnings included.
+Prototype recommendations Small tests that validate the opportunity. Engine-specific and time-boxed.
+Internal leverage Assets/code/systems already available. Links to internal library.
+Risks and unknowns Policy, scope, market, technical, creative, legal, 
+and evidence gaps.
+Open questions are explicit.
+Decision log What the studio decided and why. Approval and rationale preserved.
+
+===== PAGE 44 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+44
+25. Appendices
+Appendix A - Prompt Templates
+Intake classifier prompt
+SYSTEM: You are the Intake Classifier for Phoenix Feather Studios' Game Intelligence OS.
+Classify the input and identify the safest next processing steps.
+Do not research. Do not invent facts. Return only schema-bound JSON.
+REQUIRED OUTPUT:
+input_type, likely_platform, likely_entities, requires_auth, recommended_adapters,
+policy_risks, user_context_summary, next_jobs, confidence.
+Dossier composer prompt
+SYSTEM: You are the Dossier Composer.
+Use only provided evidence and claims. Every required field must be present.
+Use NA with reason code when information is unavailable.
+Factual fields cite claim_ids and source_item_ids.
+Interpretations include analysis_basis and confidence.
+Do not hide uncertainty or invent source details.
+Verifier prompt
+SYSTEM: You are the Verifier.
+Be adversarial. Protect the studio from false confidence.
+Check every factual statement against cited sources.
+Flag unsupported claims, source mismatches, stale data, contradictions, missing NA, weak comparables, and policy risks.
+Prefer unsupported/NA over plausible unsupported prose.
+Return only a structured verifier report.
+Appendix B - Verifier Report Schema
+Verifier report schema
+{
+  "verdict": "supported | needs_review | rejected",
+  "summary": "string",
+  "findings": [{
+    "finding_type": "unsupported_claim | contradiction | policy_risk | schema_error | stale_data | source_mismatch",
+    "field_path": "string",
+    "claim_id": "uuid | null",
+    "severity": "critical | high | medium | low",
+    "explanation": "string",
+    "cited_source_ids": ["uuid"],
+    "recommended_action": "approve | reject | mark_na | request_source | refresh | edit | merge_duplicate"
+  }],
+  "fields_forced_to_na": [],
+  "confidence_changes": [],
+  "recommended_additional_sources": [],
+  "approval_blockers": []
+}
+Appendix C - Source Freshness Matrix
+Field Freshness Reason
+Current players 1-24 hours Volatile activity metric.
+Review count 7-30 days Fast near launch, slower later.
+Price/discount 24 hours to 7 days Sales change frequently.
+Tags 30 days Discovery metadata can change.
+Release date before launch 7-30 days Dates can slip.
+Release date after launch No routine expiry Stable once platform-confirmed.
+YouTube stats 24 hours to 7 days Attention metrics update.
+X engagement 1-24 hours Volatile and access-tier dependent.
+Internal files On hash change Local truth changes when file changes.
+Legal/API docs 30-90 days Platform docs change; verify before 
+shipping.
+Appendix D - Bibliography and Research Sources
+ID Source URL Relevance
+S1 OpenAI Responses Overview https://developers.openai.com/api/
+reference/responses/overview/
+Responses supports text/image inputs, 
+state, built-in tools, and function 
+calling.
+S2 OpenAI Migrate to Responses https://developers.openai.com/api/
+docs/guides/migrate-to-responses
+Responses is recommended for new 
+projects and includes built-in tools, 
+
+===== PAGE 45 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+45
+ID Source URL Relevance
+multimodal input, and agentic loops.
+S3 OpenAI Structured Outputs https://developers.openai.com/api/
+docs/guides/structured-outputs
+Structured Outputs enforce JSON 
+Schema adherence for reliable 
+extraction and patch output.
+S4 OpenAI Web Search tool https://developers.openai.com/api/
+docs/guides/tools-web-search
+Web search is configured through the 
+Responses API tools array.
+S5 OpenAI Tools guide https://developers.openai.com/api/
+docs/guides/tools
+Tools include web search, file search, 
+function calling, tool search, and 
+remote MCP.
+S6 Claude Web Search tool https://platform.claude.com/docs/en/
+agents-and-tools/tool-use/web-search-
+tool
+Claude web search accesses current 
+web content and returns citations.
+S7 Claude Tool Use https://docs.anthropic.com/en/docs/
+agents-and-tools/tool-use/overview
+Claude emits structured tool requests 
+executed by the client or server.
+S8 Model Context Protocol https://modelcontextprotocol.io/
+specification/
+MCP standardizes context/tool 
+connections, resources, prompts, tools, 
+and JSON-RPC state.
+S9 MCP Tools https://modelcontextprotocol.io/
+specification/2025-06-18/server/tools
+MCP tools should support clear user 
+control and human-in-the-loop 
+confirmation where needed.
+S10 YouTube videos.list https://developers.google.com/
+youtube/v3/docs/videos/list
+videos.list retrieves video metadata 
+and statistics.
+S11 YouTube captions.download https://developers.google.com/
+youtube/v3/docs/captions/download
+caption download requires 
+authorization and higher quota cost; 
+arbitrary transcripts must not be 
+assumed.
+S12 YouTube quota calculator https://developers.google.com/
+youtube/v3/determine_quota_cost
+YouTube API requests have endpoint-
+specific quota costs and default 
+allocations.
+S13 X Search Posts https://docs.x.com/x-api/posts/search/
+introduction
+X search endpoints support 
+recent/archival search depending on 
+access.
+S14 X Data Dictionary https://docs.x.com/x-api/
+fundamentals/data-dictionary
+X API fields and expansions expose 
+posts, users, media, polls, and places.
+S15 X Rate Limits https://docs.x.com/x-api/
+fundamentals/rate-limits
+X rate limits are per-window/per-
+user/per-app/per-endpoint and 
+require 429 handling.
+S16 X Developer Policy https://developer.x.com/en/developer-
+terms/policy
+X API usage must follow developer 
+policy and restricted-use rules.
+S17 Steam current players https://partner.steamgames.com/doc/
+webapi/isteamuserstats
+GetNumberOfCurrentPlayers excludes 
+players offline or not connected to 
+Steam.
+S18 Steam Wishlists https://partner.steamgames.com/
+doc/marketing/wishlist
+Steamworks wishlist reports track 
+additions, purchases, deletions, and 
+related own-app metrics.
+S19 Steam UTM Analytics https://partner.steamgames.com/
+doc/marketing/utm_analytics
+UTM reports track visits and 
+conversions such as wishlist, 
+purchase, activation.
+S20 Steam Tags https://partner.steamgames.com/doc/
+store/tags
+Steam tags classify games and can 
+change over time.
+S21 Steam API Auth https://partner.steamgames.com/doc/
+webapi_overview/auth
+Publisher keys must be protected 
+server-side and never distributed in 
+clients.
+S22 IGDB API https://api-docs.igdb.com/ IGDB supports structured game 
+metadata and search using Twitch 
+authentication.
+S23 Godot project organization https://docs.godotengine.org/en/
+stable/tutorials/best_practices/
+project_organization.html
+Godot project folder structure and 
+case sensitivity affect portability.
+ID Source URL Relevance
+S24 Godot import process https://docs.godotengine.org/en/
+stable/tutorials/assets_pipeline/
+import_process.html
+Godot imports assets into project 
+metadata and resources should be 
+loaded through engine APIs.
+S25 Godot TSCN https://docs.godotengine.org/en/
+stable/contributing/development/
+file_formats/tscn.html
+TSCN is a human-readable, version-
+control-friendly scene format.
+S26 Godot Resources https://docs.godotengine.org/en/
+stable/tutorials/scripting/
+resources.html
+Godot resources can be 
+serialized/deserialized and edited 
+through the Inspector.
+S27 Unity Asset Metadata https://docs.unity3d.com/Manual/
+AssetMetadata.html
+Unity .meta files store GUIDs/import 
+settings and preserve references.
+S28 Unity Packages https://docs.unity3d.com/Manual/cus- Unity packages organize reusable 
+
+===== PAGE 46 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+46
+ID Source URL Relevance
+layout.html code/assets with manifests, asmdefs, 
+samples, tests, licenses, docs.
+S29 Unity Asset Database https://docs.unity3d.com/Manual/
+AssetDatabase.html
+Unity tracks source assets/artifacts 
+and the Library folder should be 
+treated as generated.
+S30 Roblox Open Cloud keys https://create.roblox.com/docs/cloud/
+open-cloud/api-keys
+Open Cloud uses API keys with explicit 
+scopes/permissions.
+S31 Roblox ModuleScript https://create.roblox.com/docs/
+reference/engine/classes/ModuleScript
+ModuleScripts return one value and 
+run once per Luau environment.
+S32 Roblox tools https://create.roblox.com/docs/
+projects/external-tools
+External tools support 
+filesystem/version-control workflows.
+S33 Roblox secrets https://create.roblox.com/docs/cloud-
+services/secrets-store
+Roblox provides a secrets store for 
+tokens, passwords, and API keys.
+S34 itch.io API overview https://itch.io/docs/api/overview itch.io supports server-side API, OAuth 
+apps, JS API, and RSS feeds.
+S35 itch.io server API https://itch.io/docs/api/serverside itch.io server APIs use bearer 
+tokens/scopes and return JSON.
+S36 Postgres JSON https://www.postgresql.org/docs/
+current/functions-json.html
+PostgreSQL JSON/JSONB supports 
+structured evidence payloads.
+S37 Postgres full-text search https://www.postgresql.org/docs/
+current/textsearch.html
+PostgreSQL supports lexical search 
+over text content.
+S38 pgvector https://github.com/pgvector/pgvector pgvector stores embeddings in 
+Postgres and supports HNSW/IVFFlat 
+approximate indexes.
+S39 Temporal https://docs.temporal.io/ Temporal provides durable workflow 
+execution, retries, timers, signals, and 
+task queues.
+S40 BullMQ https://docs.bullmq.io/ BullMQ is a Redis queue with workers, 
+retries, backoff, and flows.
+S41 Playwright screenshots https://playwright.dev/docs/
+screenshots
+Playwright can capture page and full-
+page screenshots.
+S42 Mozilla Readability https://github.com/mozilla/readability Readability extracts article-style 
+content and metadata from HTML.
+S43 Unstructured https://github.com/Unstructured-IO/
+unstructured
+Unstructured handles 
+ingestion/preprocessing for 
+documents, HTML, images, and more.
+S44 OpenAI Evals https://developers.openai.com/api/
+docs/guides/evals
+Evals can measure whether outputs 
+meet correctness and style criteria.
+S45 OpenAI Agent Evals https://developers.openai.com/api/
+docs/guides/agent-evals
+Agent evals measure workflow traces, 
+tools, outputs, and datasets.
+
+===== PAGE 47 =====
+Phoenix Feather Studios - Game Intelligence OS Specification
+47
+Final Build Philosophy
+The correct first milestone is not a magical all-knowing research agent. The correct first milestone is a reliable evidence 
+ledger that never loses a source. The second milestone is one narrow, excellent dossier pipeline. The third milestone is a 
+verifier that protects the studio from unsupported confidence. Once these foundations work, the system can safely 
+expand into market radar, asset/code intelligence, inspiration graphs, and project planning.
+The Game Intelligence OS should become Phoenix Feather Studios' memory. It should remember what inspired an idea, 
+what evidence supported it, what the studio already had, what was missing, what was uncertain, what changed later, and 
+why a decision was made.
+Final rule
+When in doubt, store the evidence, mark the uncertainty, and make the verifier harsh.

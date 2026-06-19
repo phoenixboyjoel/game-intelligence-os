@@ -1,0 +1,29 @@
+[package]
+name = "gios-native-core"
+version = "0.0.0"
+description = "Read-only native logic for the Game Intelligence OS (file walk, content hash, secret scan, keychain). Tauri-free so it is unit-testable without building the desktop shell."
+edition = "2021"
+rust-version = "1.77.2"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"   # content hashing
+ignore = "0.4"  # gitignore-aware walk (respects .gitignore + engine ignores)
+regex = "1"     # secret-pattern detection
+
+# keyring needs an EXPLICIT platform backend feature, or it silently compiles in the in-memory MOCK
+# store (keyring 3.x: "no default features; you must specify which platform credential store"). Without
+# this, keychain set/get bind to a process-local store that vanishes on exit — provider keys never
+# persist to the OS keychain, breaking non-negotiable #7 (review CRITICAL C1 / decisions-log D-023).
+# Per-target so each OS pulls ONLY its backend (no cross-platform transitive deps).
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] } # Windows Credential Manager
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] } # macOS Keychain
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] } # Secret Service (D-Bus)
+
+[features]
+default = []

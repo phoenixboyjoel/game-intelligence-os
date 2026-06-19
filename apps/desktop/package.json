@@ -1,0 +1,34 @@
+{
+  "name": "@gios/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Phoenix Feather Game Intelligence OS — Tauri 2 desktop shell (Rust core) hosting the React 19 + Vite + Tailwind v4 frontend (11 trust-instrumented screens).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "stage:core": "node scripts/stage-core.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gios/shared": "workspace:*",
+    "@tauri-apps/api": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router-dom": "^7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4",
+    "tailwindcss": "^4",
+    "typescript": "^5.7",
+    "vite": "^6"
+  }
+}

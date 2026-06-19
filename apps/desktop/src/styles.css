@@ -1,0 +1,47 @@
+/* Tailwind v4 single-import entrypoint (no tailwind.config.js needed). */
+@import "tailwindcss";
+
+/*
+ * Semantic design tokens (§11 UI-spec §2/§8: "Tailwind v4 semantic tokens so
+ * confidence/staleness are themeable and accessible"). Confidence/stale state is
+ * NEVER conveyed by color alone — components always pair color with label text
+ * (UI-spec §8 accessibility note). These tokens back the Critical Trust UI cluster.
+ *
+ * beyond-spec: the exact palette values are an implementation choice; the spec
+ * mandates the seven trust elements be present, not their hues.
+ */
+@theme {
+  /* App chrome */
+  --color-surface: oklch(0.18 0.01 260);
+  --color-surface-raised: oklch(0.23 0.01 260);
+  --color-ink: oklch(0.95 0.005 260);
+  --color-ink-muted: oklch(0.72 0.01 260);
+  --color-border: oklch(0.35 0.01 260);
+
+  /* Confidence labels (§2: confirmed/very_likely/likely/speculative/unsupported/contradicted/na) */
+  --color-trust-confirmed: oklch(0.72 0.16 150);
+  --color-trust-very-likely: oklch(0.74 0.13 165);
+  --color-trust-likely: oklch(0.80 0.13 110);
+  --color-trust-speculative: oklch(0.80 0.12 75);
+  --color-trust-unsupported: oklch(0.72 0.16 50);
+  --color-trust-contradicted: oklch(0.65 0.20 25);
+  --color-trust-na: oklch(0.60 0.01 260);
+
+  /* Freshness / policy / verifier states */
+  --color-stale: oklch(0.78 0.14 70);
+  --color-na: oklch(0.60 0.01 260);
+  --color-policy: oklch(0.70 0.10 280);
+  --color-alert: oklch(0.65 0.20 25);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Segoe UI", system-ui, -apple-system, "Inter", sans-serif;
+}

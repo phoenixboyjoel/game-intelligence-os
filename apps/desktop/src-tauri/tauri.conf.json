@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Game Intelligence OS",
+  "version": "0.0.0",
+  "identifier": "com.phoenixfeather.gios",
+  "build": {
+    "beforeDevCommand": "corepack pnpm -F @gios/core build:bundle && corepack pnpm --filter @gios/desktop dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "corepack pnpm -F @gios/core build:bundle && corepack pnpm -F @gios/desktop stage:core && corepack pnpm --filter @gios/desktop build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Game Intelligence OS",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "capabilities": ["main-capability"],
+      "csp": "default-src 'self'; img-src 'self' asset: data:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "resources": ["resources/core/**/*"]
+  }
+}

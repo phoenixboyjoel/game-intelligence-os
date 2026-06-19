@@ -1,0 +1,19 @@
+{
+  // @gios/shared — typecheck config. Source-first: consumers import this package's `src` directly
+  // (via the @gios/* `paths` in tsconfig.base.json), and the cross-language contracts are emitted as
+  // JSON Schema by `schema:emit` (tsx), NOT as .d.ts. So this package neither emits nor needs
+  // project-reference declarations.
+  //   - noEmit: typecheck only.
+  //   - declaration: false: avoids serializing the large zod-inferred dossier types (TS7056); not
+  //     needed because nothing consumes a .d.ts from here.
+  //   - no `composite`: nothing references this project via TS `references` anymore.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@gios/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phoenix Feather Game Intelligence OS — cross-language contract package. Zod schemas + inferred TS types, with JSON Schema emitted to dist/schema/*.json so the Python worker fleet validates the identical contracts.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./types": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./schema": {
+      "import": "./dist/schema/index.json",
+      "default": "./dist/schema/index.json"
+    },
+    "./schema/*": {
+      "import": "./dist/schema/*.json",
+      "default": "./dist/schema/*.json"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "schema:emit": "tsx src/emit-json-schema.ts",
+    "build:schema": "tsx src/emit-json-schema.ts",
+    "build": "tsx src/emit-json-schema.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "zod": "^3.24.0",
+    "zod-to-json-schema": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.7.0"
+  }
+}

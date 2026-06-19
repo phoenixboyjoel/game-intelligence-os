@@ -1,0 +1,40 @@
+{
+  "name": "@gios/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Game Intelligence OS — TypeScript core service: API + RBAC + audit, job orchestration (pg-boss), provider adapters, data-boundary guard. Owns canonical write paths.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api/handlers.ts",
+    "./queue": "./src/queue/boss.ts",
+    "./providers": "./src/providers/registry.ts"
+  },
+  "scripts": {
+    "//": "build:bundle esbuilds the core to a single dist/server.cjs the Tauri app spawns as its sidecar (02-architecture §9.2). Native/wasm deps stay external (resolved from node_modules at runtime).",
+    "dev": "tsx watch src/index.ts",
+    "serve": "tsx src/api/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "build:bundle": "node build-bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test \"test/**/*.test.ts\"",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.104.1",
+    "@electric-sql/pglite": "^0.5.0",
+    "@electric-sql/pglite-pgvector": "0.0.3",
+    "@gios/db": "workspace:*",
+    "@gios/shared": "workspace:*",
+    "pg": "^8",
+    "pg-boss": "^10",
+    "zod": "^3.24"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/pg": "^8",
+    "esbuild": "^0.25",
+    "tsx": "^4",
+    "typescript": "^5.7"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  // Phoenix Feather Studios — Game Intelligence OS: shared TypeScript base config.
+  // Every TS package (apps/desktop, packages/core, packages/shared, packages/db)
+  // extends this file. Path aliases below resolve the cross-package contracts
+  // described in ADR-0008 (19-adr-log.md) and 02-architecture.md §8.
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    // --- Strictness (locked: "strict" + a few extra correctness gates) ---
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "exactOptionalPropertyTypes": true,
+    "useUnknownInCatchVariables": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // --- Module / target ---
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "moduleDetection": "force",
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+
+    // --- Emit (packages set their own outDir/composite as needed) ---
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "noEmitOnError": true,
+
+    // --- Cross-package path aliases (the @gios/* contract) ---
+    "baseUrl": ".",
+    "paths": {
+      "@gios/shared": ["packages/shared/src/index.ts"],
+      "@gios/shared/*": ["packages/shared/src/*"],
+      "@gios/core": ["packages/core/src/index.ts"],
+      "@gios/core/*": ["packages/core/src/*"],
+      "@gios/db": ["packages/db/src/index.ts"],
+      "@gios/db/*": ["packages/db/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "target", "**/dist", "**/target"]
+}

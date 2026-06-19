@@ -1,0 +1,38 @@
+{
+  "name": "gios",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Phoenix Feather Studios — Game Intelligence OS: an evidence-first studio research/memory desktop app (Tauri 2 + React 19 + TS core + Python workers + Postgres/pgvector).",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/**\" --filter \"./apps/**\" build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @gios/db migrate",
+    "db:seed": "pnpm --filter @gios/db seed",
+    "schema:emit": "pnpm --filter @gios/shared schema:emit",
+    "workers:dev": "echo \"[gios] Python worker fleet is uv-managed. Run: uv run --project services/workers -- python -m gios_workers.main\" && exit 0",
+    "desktop:dev": "pnpm --filter @gios/desktop tauri dev",
+    "dev:db": "docker compose up -d"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.6.0",
+    "prettier": "^3.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.61.0"
+  }
+}

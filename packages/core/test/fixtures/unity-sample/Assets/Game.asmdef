@@ -1,0 +1,12 @@
+{
+    "name": "PhoenixFeather.Game",
+    "rootNamespace": "PhoenixFeather.Game",
+    "references": [
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

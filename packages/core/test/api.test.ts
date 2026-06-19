@@ -1,0 +1,110 @@
+// api.test.ts — the HTTP transport over the ledger, exercised against a real (embedded) database.
+// This is task 0.9 ("POST /sources") proven end to end: a captured URL becomes a durable card
+// reachable over HTTP, resubmission is idempotent, and unknown/empty inputs get honest status codes.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { pgliteDb, migrateUp, type Db } from '@gios/db';
+import { setDbHandle } from '../src/db/pool.js';
+import { startServer, type RunningServer } from '../src/api/server.js';
+
+let db: Db;
+let server: RunningServer;
+let base: string;
+
+before(async () => {
+  db = await pgliteDb();
+  await migrateUp(db);
+  setDbHandle(db);
+  server = await startServer(0); // ephemeral port
+  base = `http://127.0.0.1:${server.port}`;
+});
+
+after(async () => {
+  await server.close();
+  setDbHandle(null);
+  await db.close();
+});
+
+test('GET /health returns ok', async () => {
+  const r = await fetch(`${base}/health`);
+  assert.equal(r.status, 200);
+  const j = (await r.json()) as { ok: boolean; data: { status: string } };
+  assert.equal(j.ok, true);
+  assert.equal(j.data.status, 'ok');
+});
+
+test('POST /sources creates a durable card (201); GET returns it; resubmit is idempotent', async () => {
+  const payload = JSON.stringify({
+    kind: 'url',
+    url: 'https://store.steampowered.com/app/3097560/',
+  });
+  const headers = { 'content-type': 'application/json' };
+
+  const post = await fetch(`${base}/sources`, { method: 'POST', headers, body: payload });
+  assert.equal(post.status, 201, 'capture returns 201 Created');
+  const pj = (await post.json()) as {
+    ok: boolean;
+    data: { id: string; state: string };
+    meta: { idempotent?: boolean };
+  };
+  assert.equal(pj.ok, true);
+  assert.ok(pj.data.id, 'an id was assigned');
+  assert.equal(pj.data.state, 'submitted');
+  assert.equal(pj.meta.idempotent, false);
+  const id = pj.data.id;
+
+  const get = await fetch(`${base}/sources/${id}`);
+  assert.equal(get.status, 200);
+  const gj = (await get.json()) as { data: { id: string; state: string; jobs: unknown[] } };
+  assert.equal(gj.data.id, id, 'GET returns the same source card');
+  assert.equal(gj.data.state, 'submitted');
+  assert.equal(gj.data.jobs.length, 1, 'the card shows its queued intake job');
+
+  const again = await fetch(`${base}/sources`, { method: 'POST', headers, body: payload });
+  assert.equal(again.status, 201);
+  const aj = (await again.json()) as { data: { id: string }; meta: { idempotent?: boolean } };
+  assert.equal(aj.meta.idempotent, true, 'resubmit is recognized as the same source');
+  assert.equal(aj.data.id, id, 'no duplicate id');
+});
+
+test('GET /sources lists captured sources (Evidence Library)', async () => {
+  await fetch(`${base}/sources`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ kind: 'note', text: 'a studio note for the list view' }),
+  });
+  const r = await fetch(`${base}/sources?limit=50`);
+  assert.equal(r.status, 200);
+  const j = (await r.json()) as {
+    ok: boolean;
+    data: { sources: Array<{ id: string }>; count: number };
+  };
+  assert.equal(j.ok, true);
+  assert.ok(j.data.count >= 1, 'at least the just-created source is listed');
+  assert.ok(j.data.sources.every((s) => typeof s.id === 'string'));
+});
+
+test('GET /sources/{unknown} returns 404', async () => {
+  const r = await fetch(`${base}/sources/00000000-0000-0000-0000-0000000000ff`);
+  assert.equal(r.status, 404);
+  const j = (await r.json()) as { ok: boolean; error: { code: string } };
+  assert.equal(j.ok, false);
+  assert.equal(j.error.code, 'NOT_FOUND');
+});
+
+test('POST /sources with an empty url returns 400 VALIDATION (never stored)', async () => {
+  const r = await fetch(`${base}/sources`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ kind: 'url', url: '   ' }),
+  });
+  assert.equal(r.status, 400);
+  const j = (await r.json()) as { error: { code: string } };
+  assert.equal(j.error.code, 'VALIDATION');
+});
+
+test('unknown route returns 404', async () => {
+  const r = await fetch(`${base}/does-not-exist`);
+  assert.equal(r.status, 404);
+});

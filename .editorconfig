@@ -1,0 +1,34 @@
+# Phoenix Feather Studios — Game Intelligence OS
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Python worker fleet (services/workers): PEP 8 conventions
+[*.py]
+indent_size = 4
+
+# Rust (apps/desktop/src-tauri): rustfmt default
+[*.rs]
+indent_size = 4
+
+# SQL migrations (packages/db)
+[*.sql]
+indent_size = 2
+
+# Markdown: keep trailing whitespace (hard line breaks) intact
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles / TSV require literal tabs
+[{Makefile,*.mk}]
+indent_style = tab
+
+[*.tsv]
+indent_style = tab

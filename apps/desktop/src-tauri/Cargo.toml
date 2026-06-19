@@ -1,0 +1,30 @@
+[package]
+name = "gios-desktop"
+version = "0.0.0"
+description = "Phoenix Feather Game Intelligence OS — Tauri 2 desktop core (read-only native commands)."
+authors = ["Phoenix Feather Studios"]
+edition = "2021"
+rust-version = "1.77.2"
+
+# The Tauri library crate (commands, plugins) + a thin binary that calls run().
+[lib]
+name = "gios_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Per-launch loopback session token (P9 auth). uuid is already in the tree via tauri's deps.
+uuid = { version = "1", features = ["v4"] }
+
+# The read-only native logic (file walk / hash / secret scan / keychain) lives in a Tauri-free,
+# unit-tested crate; these commands are thin wrappers over it (see ../native-core).
+gios-native-core = { path = "../native-core" }
+
+[features]
+# beyond-spec: keep the default empty; production-only features added later.
+default = []

@@ -1,0 +1,29 @@
+; Engine configuration file for the godot-sample indexer fixture.
+; Minimal but valid Godot 4 project marker (07-internal-library-indexers.md §5.1).
+
+config_version=5
+
+[application]
+
+config/name="Godot Sample"
+config/features=PackedStringArray("4.3", "Forward Plus")
+run/main_scene="res://Main.tscn"
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+
+[input]
+
+move_left={
+"deadzone": 0.5,
+"events": []
+}
+move_right={
+"deadzone": 0.5,
+"events": []
+}
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/sample_addon/plugin.cfg")

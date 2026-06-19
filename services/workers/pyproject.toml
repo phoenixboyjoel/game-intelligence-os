@@ -1,0 +1,101 @@
+# Phoenix Feather Studios — Game Intelligence OS
+# Python worker fleet ("gios-workers").
+#
+# Per docs/plan/02-architecture.md §7-§8 and §15-job-queue-orchestration.md §2:
+#   - This is the Python sidecar. It is a queue *consumer* only.
+#   - It consumes the cross-language dispatch table `worker_jobs` from Postgres via
+#     SELECT ... FOR UPDATE SKIP LOCKED (TS core / pg-boss is the producer).
+#   - It NEVER imports a provider SDK directly (PR-008); provider calls go through
+#     the core adapter interface. The deps below contain NO openai/anthropic SDKs.
+#   - It validates payloads against the SAME contracts the TS core emits, by loading
+#     the JSON Schemas emitted by @gios/shared into packages/shared/dist/schema/*.json.
+#
+# Version set is fixed by the monorepo contract (requires-python >=3.12).
+
+[project]
+name = "gios-workers"
+version = "0.1.0"
+description = "Phoenix Feather Game Intelligence OS — Python worker fleet (queue consumer, source adapters, engine indexers, agents)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "UNLICENSED" }
+authors = [{ name = "Phoenix Feather Studios" }]
+
+# Locked version set from the monorepo contract. No provider SDKs here (PR-008).
+dependencies = [
+  "pydantic>=2.9",         # typed payload models mirroring @gios/shared zod schemas
+  "psycopg[binary]>=3.2",  # Postgres driver; SELECT ... FOR UPDATE SKIP LOCKED queue
+  "httpx>=0.27",           # outbound HTTP for adapters (official APIs only; stubbed for now)
+  "structlog>=24",         # structured logging; secrets never logged (§15)
+  "python-dotenv>=1",      # .env loading in dev (prod secrets come from OS keychain via Rust)
+  "pyyaml>=6",             # Unity YAML / .meta and config parsing (engine indexers)
+  "jsonschema>=4.23",      # validate payloads against @gios/shared JSON Schema dist
+]
+
+[project.optional-dependencies]
+# Heavy extraction deps are declared but optional so the fleet imports cleanly without them
+# (honest stubs: adapters degrade to NA-with-reason rather than crash — see adapters/*.py).
+# beyond-spec: split into an extra so `uv sync` of the core fleet stays light.
+extract = [
+  "unstructured>=0.15",    # document parsing (PDF/DOCX/etc.) — document_file adapter
+  "playwright>=1.47",      # policy-gated page fetch/snapshot — web_article adapter
+]
+
+[project.scripts]
+# Worker entrypoint loop (see src/gios_workers/main.py).
+gios-workers = "gios_workers.main:main"
+
+[dependency-groups]
+# uv-native dev dependency group (mirrors the contract's dev deps: ruff, pytest, mypy).
+dev = [
+  "ruff>=0.6",
+  "pytest>=8.3",
+  "mypy>=1.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gios_workers"]
+
+# ----------------------------------------------------------------------------
+# Tooling config (ruff / pytest / mypy) — from the monorepo dev-deps contract.
+# ----------------------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Sensible default rule set; honest stubs keep TODOs, not fake behavior.
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "TID"]
+ignore = [
+  "B905",   # allow zip() without strict= (TODO-friendly stubs)
+  "TID252", # relative imports WITHIN the package are intentional (from .config import …)
+  "N818",   # domain exception names (Cancelled, PayloadInvalid, SchemaUnavailable) read better than *Error
+  "B027",   # empty methods on the adapter/indexer ABCs are deliberate no-op defaults
+  "UP046",  # keep pre-PEP695 Generic[...] for clarity / broad 3.12 compatibility
+  "E501",   # `ruff format` owns code line width; E501 otherwise only nags long doc-comment/SQL lines
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gios_workers"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["gios_workers"]
+mypy_path = "src"
+# Optional heavy extraction deps may be absent in the light install.
+[[tool.mypy.overrides]]
+module = ["unstructured.*", "playwright.*", "jsonschema.*"]
+ignore_missing_imports = true
