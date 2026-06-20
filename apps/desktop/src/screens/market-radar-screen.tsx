@@ -9,6 +9,30 @@ import { DataStates, ScreenHeader } from '../components/data-states';
  * game entity id (from Tracked Games) to load its radar. Own-game private analytics are gated by
  * RBAC and are not shown here without the analytics:private:read scope (the §10/§20 data wall).
  */
+
+/**
+ * Map a confidence label to a trust-palette token color (§8). Color always rides ALONGSIDE the text
+ * label below — never alone — so the encoding stays accessible.
+ */
+function confidenceTone(confidence: string): string {
+  switch (confidence.toLowerCase()) {
+    case 'confirmed':
+      return 'text-trust-confirmed';
+    case 'very_likely':
+      return 'text-trust-very-likely';
+    case 'likely':
+      return 'text-trust-likely';
+    case 'speculative':
+      return 'text-trust-speculative';
+    case 'unsupported':
+      return 'text-trust-unsupported';
+    case 'contradicted':
+      return 'text-trust-contradicted';
+    default:
+      return 'text-ink-muted';
+  }
+}
+
 export function MarketRadarScreen() {
   const [entityId, setEntityId] = useState('');
   const { data, loading, unreachable, error, refresh } = useResource(
@@ -37,12 +61,13 @@ export function MarketRadarScreen() {
           value={entityId}
           onChange={(e) => setEntityId(e.target.value.trim())}
           placeholder="Game entity id…"
-          className="w-72 rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
+          aria-label="Game entity id"
+          className="input w-72"
         />
       </ScreenHeader>
 
       {!entityId ? (
-        <div className="rounded border border-border bg-surface-raised p-4 text-sm text-ink-muted">
+        <div className="card p-4 text-sm text-ink-muted">
           Paste a game entity id (from Tracked Games) to load its market signals. Every signal shows
           its source, freshness, and confidence — and never an invented sales figure.
         </div>
@@ -56,29 +81,36 @@ export function MarketRadarScreen() {
             emptyText="No market signals for this game yet. Signals accrue from store/attention adapters + scheduled refresh."
           />
           {rows.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {rows.map((s) => (
-                <div key={s.id} className="rounded border border-border bg-surface-raised p-3">
-                  <div className="flex items-baseline justify-between">
+                <div key={s.id} className="card p-4">
+                  <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-medium text-ink">{s.metric_key}</span>
-                    <span className="text-xs text-ink-muted">{s.signal_class}</span>
+                    <span className="text-[11px] uppercase tracking-wide text-ink-faint">
+                      {s.signal_class}
+                    </span>
                   </div>
-                  <div className="mt-1 text-lg text-ink">{String(s.value ?? '—')}</div>
-                  <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                    <span className="rounded bg-surface px-1.5 py-0.5 text-ink-muted">
-                      confidence: {s.confidence}
+                  <div className="mt-2 text-lg text-ink">{String(s.value ?? '—')}</div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
+                      confidence:{' '}
+                      <span className={`font-medium ${confidenceTone(s.confidence)}`}>
+                        {s.confidence}
+                      </span>
                     </span>
                     <span
-                      className={`rounded px-1.5 py-0.5 ${s.stale ? 'text-amber-300' : 'text-ink-muted'}`}
+                      className={`inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] ${
+                        s.stale ? 'text-stale' : 'text-ink-muted'
+                      }`}
                     >
                       {s.stale ? 'stale' : 'fresh'}
                     </span>
                     {s.is_private && (
-                      <span className="rounded bg-surface px-1.5 py-0.5 text-violet-300">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-policy">
                         private
                       </span>
                     )}
-                    <span className="rounded bg-surface px-1.5 py-0.5 text-ink-muted">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
                       {s.source_item_id ? 'sourced' : 'own-app'}
                     </span>
                   </div>

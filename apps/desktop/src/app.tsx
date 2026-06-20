@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   NavLink,
   Outlet,
@@ -27,23 +27,144 @@ import { VerifierQueueScreen } from './screens/verifier-queue-screen';
 import { AdminSettingsScreen } from './screens/admin-settings-screen';
 
 /**
- * Routing & component map (UI-spec §5): the eleven §13 screens become eleven
- * top-level routes under one persistent app shell. Route paths/nav rail are an
- * implementation choice (beyond spec); the spec names the screens, not the URLs.
+ * Routing & component map (UI-spec §5): the eleven §13 screens become eleven top-level routes under one
+ * persistent app shell. The nav is grouped (Capture / Research / Studio / Admin) so the rail reads as a
+ * workflow, not a flat list. Route paths/grouping are an implementation choice (beyond spec).
  */
 
-// beyond-spec: nav entries drive the persistent rail in <AppShell/>.
-const NAV: Array<{ to: string; label: string; pr: string }> = [
-  { to: '/inbox', label: 'Inbox', pr: 'PR-001' },
-  { to: '/evidence', label: 'Evidence Library', pr: 'PR-001' },
-  { to: '/games', label: 'Tracked Games', pr: 'PR-002' },
-  { to: '/market', label: 'Market Radar', pr: 'PR-007' },
-  { to: '/inspiration', label: 'Inspiration Graph', pr: 'PR-006' },
-  { to: '/assets', label: 'Asset Library', pr: 'PR-005' },
-  { to: '/code', label: 'Code Library', pr: 'PR-005' },
-  { to: '/projects', label: 'Projects', pr: 'PR-005' },
-  { to: '/verifier', label: 'Verifier Queue', pr: 'PR-004' },
-  { to: '/settings', label: 'Admin Settings', pr: 'PR-008' },
+/* -------------------------------------------------------------------------- */
+/* Icons — small inline stroke icons (no icon-font dependency).                */
+/* -------------------------------------------------------------------------- */
+
+const ICONS: Record<string, ReactNode> = {
+  inbox: (
+    <>
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" />
+    </>
+  ),
+  evidence: (
+    <>
+      <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+      <path d="m2 12 10 5 10-5" />
+      <path d="m2 17 10 5 10-5" />
+    </>
+  ),
+  games: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.6" />
+    </>
+  ),
+  market: (
+    <>
+      <path d="M22 7 13.5 15.5 8.5 10.5 2 17" />
+      <path d="M16 7h6v6" />
+    </>
+  ),
+  inspiration: (
+    <>
+      <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15l-1.9-4.1L5.5 9l4.6-1.4Z" />
+      <circle cx="18.5" cy="17.5" r="1" />
+    </>
+  ),
+  assets: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2.5" />
+      <circle cx="8.5" cy="8.5" r="1.6" />
+      <path d="m21 15-4.5-4.5L5 21" />
+    </>
+  ),
+  code: (
+    <>
+      <path d="m16 18 6-6-6-6" />
+      <path d="m8 6-6 6 6 6" />
+    </>
+  ),
+  projects: (
+    <path d="M3 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.4.6L12 7h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+  ),
+  verifier: (
+    <>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  settings: (
+    <>
+      <line x1="4" y1="21" x2="4" y2="14" />
+      <line x1="4" y1="10" x2="4" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12" y2="3" />
+      <line x1="20" y1="21" x2="20" y2="16" />
+      <line x1="20" y1="12" x2="20" y2="3" />
+      <line x1="1" y1="14" x2="7" y2="14" />
+      <line x1="9" y1="8" x2="15" y2="8" />
+      <line x1="17" y1="16" x2="23" y2="16" />
+    </>
+  ),
+  spark: <path d="M12 2l2.3 6.2L21 11l-6.7 2.5L12 20l-2.3-6.5L3 11l6.7-2.8L12 2Z" />,
+  capture: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v8" />
+      <path d="M8 12h8" />
+    </>
+  ),
+};
+
+function Icon({ name, className = 'h-4 w-4' }: { name: string; className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {ICONS[name]}
+    </svg>
+  );
+}
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: string;
+}
+const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+  {
+    label: 'Capture',
+    items: [
+      { to: '/inbox', label: 'Inbox', icon: 'inbox' },
+      { to: '/evidence', label: 'Evidence Library', icon: 'evidence' },
+    ],
+  },
+  {
+    label: 'Research',
+    items: [
+      { to: '/games', label: 'Tracked Games', icon: 'games' },
+      { to: '/verifier', label: 'Verifier Queue', icon: 'verifier' },
+      { to: '/market', label: 'Market Radar', icon: 'market' },
+    ],
+  },
+  {
+    label: 'Studio',
+    items: [
+      { to: '/projects', label: 'Projects', icon: 'projects' },
+      { to: '/assets', label: 'Asset Library', icon: 'assets' },
+      { to: '/code', label: 'Code Library', icon: 'code' },
+      { to: '/inspiration', label: 'Inspiration Graph', icon: 'inspiration' },
+    ],
+  },
+  {
+    label: 'Admin',
+    items: [{ to: '/settings', label: 'Admin Settings', icon: 'settings' }],
+  },
 ];
 
 /**
@@ -122,23 +243,33 @@ function CaptureBar() {
       }}
       onDragLeave={() => setDragOver(false)}
       onDrop={(e) => void onDrop(e)}
-      className={`flex items-center gap-2 border-b bg-surface-raised px-4 py-2 ${dragOver ? 'border-sky-400' : 'border-border'}`}
+      className={`flex items-center gap-3 border-b px-6 py-3 transition-colors ${
+        dragOver ? 'border-accent bg-surface-overlay' : 'border-border bg-surface'
+      }`}
     >
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') void capture();
-        }}
-        placeholder="Paste or drop a URL, note, or text file to capture instantly (PR-001)…"
-        aria-label="Global capture bar"
-        className="flex-1 rounded border border-border bg-surface px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted"
-      />
+      <div className="relative flex-1">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint">
+          <Icon name="capture" className="h-4 w-4" />
+        </span>
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void capture();
+          }}
+          placeholder="Paste or drop a link, note, or text file to capture instantly…"
+          aria-label="Global capture bar"
+          className="w-full rounded-lg border border-border bg-surface-overlay py-2 pl-9 pr-3 text-sm text-ink transition-colors placeholder:text-ink-faint focus:border-accent focus:outline-none"
+        />
+      </div>
       {status && (
         <span
-          className={`text-xs ${status.tone === 'ok' ? 'text-emerald-300' : 'text-amber-300'}`}
+          className={`max-w-[18rem] truncate text-xs ${
+            status.tone === 'ok' ? 'text-trust-confirmed' : 'text-alert'
+          }`}
           role="status"
+          title={status.text}
         >
           {status.text}
         </span>
@@ -147,7 +278,7 @@ function CaptureBar() {
         type="button"
         onClick={() => void capture()}
         disabled={busy || value.trim() === ''}
-        className="rounded border border-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink disabled:opacity-50"
+        className="btn-primary"
       >
         {busy ? 'Capturing…' : 'Capture'}
       </button>
@@ -187,7 +318,8 @@ function JobIndicator() {
 
   if (down) {
     return (
-      <div className="mt-auto rounded border border-amber-500/40 px-2 py-2 text-xs text-amber-300">
+      <div className="mt-auto flex items-center gap-2 rounded-lg border border-amber-500/40 bg-surface px-3 py-2.5 text-xs text-amber-300">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
         Core offline
       </div>
     );
@@ -196,49 +328,66 @@ function JobIndicator() {
   const queued = jobs?.queued ?? 0;
   const failed = jobs?.failed ?? 0;
   const idle = active === 0 && queued === 0;
+  const dot = active > 0 ? 'bg-accent animate-pulse' : idle ? 'bg-ink-faint' : 'bg-stale';
   return (
-    <div className="mt-auto rounded border border-border px-2 py-2 text-xs text-ink-muted">
-      {idle ? (
-        'Jobs: idle'
-      ) : (
-        <span className={active > 0 ? 'text-sky-300' : undefined}>
-          Jobs: {active} active · {queued} queued
+    <div className="mt-auto rounded-lg border border-border bg-surface px-3 py-2.5 text-xs">
+      <div className="flex items-center gap-2">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+        <span className="text-ink-muted">
+          {idle ? 'Jobs idle' : `${active} active · ${queued} queued`}
         </span>
-      )}
-      {failed > 0 && <span className="ml-1 text-amber-300">· {failed} failed</span>}
+      </div>
+      {failed > 0 && <div className="mt-1 pl-4 text-alert">{failed} failed</div>}
     </div>
   );
 }
 
 /**
- * app-shell.tsx role per UI-spec §5: persistent nav rail (11 screens) + global
- * capture bar (keeps Inbox capture reachable everywhere — "fast for capture",
- * §19.1 "Never reject at paste time") + a live global job/activity indicator (§19.2).
+ * app-shell.tsx role per UI-spec §5: persistent nav rail (11 screens, grouped) + a brand lockup +
+ * global capture bar (keeps Inbox capture reachable everywhere — §19.1) + a live job indicator (§19.2).
  */
 function AppShell() {
   return (
-    <div className="flex h-full">
+    <div className="flex h-full bg-bg text-ink">
       <nav
         aria-label="Primary"
-        className="flex w-56 shrink-0 flex-col gap-1 border-r border-border bg-surface-raised p-3"
+        className="flex w-60 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border bg-surface px-3 py-4"
       >
-        <div className="px-2 pb-3 text-sm font-semibold tracking-wide text-ink">
-          Game Intelligence OS
+        <div className="flex items-center gap-2.5 px-1.5 pb-2">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-ink">
+            <Icon name="spark" className="h-4 w-4" />
+          </div>
+          <div className="leading-tight">
+            <div className="text-sm font-semibold text-ink">Game Intelligence OS</div>
+            <div className="text-[11px] text-ink-faint">Phoenix Feather Studios</div>
+          </div>
         </div>
-        {NAV.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              [
-                'rounded px-2 py-1.5 text-sm',
-                isActive ? 'bg-surface text-ink' : 'text-ink-muted hover:text-ink',
-              ].join(' ')
-            }
-          >
-            {item.label}
-          </NavLink>
+
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="mt-1">
+            <div className="px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+              {group.label}
+            </div>
+            {group.items.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  [
+                    'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors',
+                    isActive
+                      ? 'bg-accent-soft font-medium text-accent-ink'
+                      : 'text-ink-muted hover:bg-surface-overlay hover:text-ink',
+                  ].join(' ')
+                }
+              >
+                <Icon name={item.icon} className="h-4 w-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
         ))}
+
         {/* beyond-spec: live global job/activity indicator (§19.2). */}
         <JobIndicator />
       </nav>
@@ -247,7 +396,7 @@ function AppShell() {
         {/* beyond-spec: global capture bar (UI-spec §5). */}
         <CaptureBar />
 
-        <main className="min-h-0 flex-1 overflow-auto p-6">
+        <main className="min-h-0 flex-1 overflow-auto px-8 py-7">
           <Outlet />
         </main>
       </div>

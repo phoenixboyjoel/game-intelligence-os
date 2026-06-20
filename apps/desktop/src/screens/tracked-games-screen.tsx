@@ -11,10 +11,10 @@ import { DataStates, ScreenHeader } from '../components/data-states';
  * research run (broaden sources + recompose). "Agents propose, humans approve" starts here.
  */
 function statusTone(status: string | null): string {
-  if (status === 'approved') return 'text-emerald-300';
-  if (status === 'verified') return 'text-sky-300';
+  if (status === 'approved') return 'text-trust-confirmed';
+  if (status === 'verified') return 'text-accent';
   if (status === 'draft') return 'text-ink-muted';
-  return 'text-amber-300';
+  return 'text-stale';
 }
 
 export function TrackedGamesScreen() {
@@ -56,7 +56,8 @@ export function TrackedGamesScreen() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search games…"
-          className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
+          aria-label="Search games"
+          className="input"
         />
       </ScreenHeader>
 
@@ -67,46 +68,61 @@ export function TrackedGamesScreen() {
         empty={rows.length === 0}
         emptyText="No tracked games yet. Capture a store/source link from the Inbox — its game resolves here."
       />
-      {notice && <p className="mb-3 text-xs text-ink-muted">{notice}</p>}
+      {notice && (
+        <p className="mb-4 rounded-lg border border-border bg-surface-raised px-3 py-2 text-xs text-ink-muted">
+          {notice}
+        </p>
+      )}
 
       {rows.length > 0 && (
-        <div className="overflow-hidden rounded border border-border">
+        <div className="overflow-hidden rounded-xl border border-border">
           <table className="w-full text-left text-sm">
-            <thead className="bg-surface-raised text-ink-muted">
+            <thead className="bg-surface text-[11px] uppercase tracking-wide text-ink-faint">
               <tr>
-                <th className="px-3 py-2 font-medium">Game</th>
-                <th className="px-3 py-2 font-medium">Claims</th>
-                <th className="px-3 py-2 font-medium">Dossier</th>
-                <th className="px-3 py-2 font-medium">Actions</th>
+                <th className="px-4 py-2.5 text-left font-medium">Game</th>
+                <th className="px-4 py-2.5 text-left font-medium">Claims</th>
+                <th className="px-4 py-2.5 text-left font-medium">Dossier</th>
+                <th className="px-4 py-2.5 text-left font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((g) => {
                 const steamAppid = (g.external_ids as { steam_appid?: string } | null)?.steam_appid;
                 return (
-                  <tr key={g.id} className="border-t border-border align-top">
-                    <td className="px-3 py-2 text-ink">
+                  <tr
+                    key={g.id}
+                    className="border-t border-border align-top transition-colors hover:bg-surface-overlay/40"
+                  >
+                    <td className="px-4 py-2.5 text-left text-ink">
                       {g.canonical_name}
                       {steamAppid && (
-                        <span className="ml-2 text-xs text-ink-muted">steam:{steamAppid}</span>
+                        <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
+                          steam:{steamAppid}
+                        </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-ink-muted">{g.claim_count}</td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-2.5 text-left text-ink-muted">{g.claim_count}</td>
+                    <td className="px-4 py-2.5 text-left">
                       {g.dossier_id ? (
-                        <span className={statusTone(g.dossier_status)}>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] ${statusTone(
+                            g.dossier_status,
+                          )}`}
+                        >
                           v{g.dossier_version} · {g.dossier_status}
                         </span>
                       ) : (
-                        <span className="text-ink-muted">none</span>
+                        <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-faint">
+                          none
+                        </span>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap gap-2">
+                    <td className="px-4 py-2.5 text-left">
+                      <div className="flex flex-wrap gap-1.5">
                         {g.dossier_id && (
                           <Link
                             to={`/games/${g.id}/dossier`}
-                            className="rounded border border-border px-2 py-0.5 text-xs text-sky-300 hover:text-sky-200"
+                            className="rounded-md border border-border px-2 py-0.5 text-[11px] text-accent transition-colors hover:border-border-strong hover:text-accent-ink"
                           >
                             Open dossier
                           </Link>
@@ -115,7 +131,7 @@ export function TrackedGamesScreen() {
                           type="button"
                           onClick={() => void onResearch(g.id)}
                           disabled={busyId === g.id}
-                          className="rounded border border-border px-2 py-0.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50"
+                          className="rounded-md border border-border px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink disabled:opacity-50"
                         >
                           {busyId === g.id ? 'Researching…' : 'Research'}
                         </button>

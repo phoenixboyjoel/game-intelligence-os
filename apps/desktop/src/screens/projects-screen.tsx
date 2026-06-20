@@ -94,23 +94,27 @@ export function ProjectsScreen() {
       />
 
       {/* Register form */}
-      <div className="mb-4 rounded border border-border bg-surface-raised p-3">
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
-            Name
+      <div className="card mb-4 p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+              Name
+            </span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Fur-ever Yours"
-              className="w-48 rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
+              className="input w-48"
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
-            Engine
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+              Engine
+            </span>
             <select
               value={engine}
               onChange={(e) => setEngine(e.target.value as typeof engine)}
-              className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink"
+              className="input"
             >
               <option value="godot">Godot</option>
               <option value="unity">Unity</option>
@@ -118,30 +122,36 @@ export function ProjectsScreen() {
               <option value="other">Other</option>
             </select>
           </label>
-          <label className="flex flex-1 flex-col gap-1 text-xs text-ink-muted">
-            Local path (read-only root)
+          <label className="flex flex-1 flex-col gap-1.5">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+              Local path (read-only root)
+            </span>
             <input
               value={localPath}
               onChange={(e) => setLocalPath(e.target.value)}
               placeholder="C:\\…\\FurEverYours"
-              className="min-w-48 rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
+              className="input min-w-48"
             />
           </label>
           <button
             type="button"
             onClick={() => void onRegister()}
             disabled={busy || !name.trim()}
-            className="rounded border border-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink disabled:opacity-50"
+            className="btn-primary"
           >
             Register
           </button>
         </div>
-        <p className="mt-2 text-xs text-ink-muted">
+        <p className="mt-3 text-xs text-ink-muted">
           Indexing opens project files read-only and hashes them — it never modifies your project
           (PR-005). Secret-bearing files are blocked from upload and never summarized.
         </p>
       </div>
-      {notice && <p className="mb-3 text-xs text-ink-muted">{notice}</p>}
+      {notice && (
+        <p className="mb-4 rounded-lg border border-border bg-surface-raised px-3 py-2 text-xs text-ink-muted">
+          {notice}
+        </p>
+      )}
 
       <DataStates
         loading={loading}
@@ -152,35 +162,42 @@ export function ProjectsScreen() {
       />
 
       {rows.length > 0 && (
-        <div className="overflow-hidden rounded border border-border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-surface-raised text-ink-muted">
+        <div className="overflow-hidden rounded-xl border border-border">
+          <table className="w-full text-sm">
+            <thead className="bg-surface text-[11px] uppercase tracking-wide text-ink-faint">
               <tr>
-                <th className="px-3 py-2 font-medium">Project</th>
-                <th className="px-3 py-2 font-medium">Engine</th>
-                <th className="px-3 py-2 font-medium">Assets</th>
-                <th className="px-3 py-2 font-medium">Code</th>
-                <th className="px-3 py-2 font-medium">Path</th>
-                <th className="px-3 py-2 font-medium">Action</th>
+                <th className="px-4 py-2.5 text-left font-medium">Project</th>
+                <th className="px-4 py-2.5 text-left font-medium">Engine</th>
+                <th className="px-4 py-2.5 text-left font-medium">Assets</th>
+                <th className="px-4 py-2.5 text-left font-medium">Code</th>
+                <th className="px-4 py-2.5 text-left font-medium">Path</th>
+                <th className="px-4 py-2.5 text-left font-medium">Action</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((p) => (
-                <tr key={p.id} className="border-t border-border align-top">
-                  <td className="px-3 py-2 text-ink">{p.name}</td>
-                  <td className="px-3 py-2 text-ink-muted">{p.engine ?? '—'}</td>
-                  <td className="px-3 py-2 text-ink-muted">{p.asset_count}</td>
-                  <td className="px-3 py-2 text-ink-muted">{p.code_count}</td>
-                  <td className="max-w-xs truncate px-3 py-2 text-ink-muted">
+                <tr
+                  key={p.id}
+                  className="border-t border-border align-top transition-colors hover:bg-surface-overlay/40"
+                >
+                  <td className="px-4 py-2.5 text-left font-medium text-ink">{p.name}</td>
+                  <td className="px-4 py-2.5 text-left">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
+                      {p.engine ?? '—'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">{p.asset_count}</td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">{p.code_count}</td>
+                  <td className="max-w-xs truncate px-4 py-2.5 text-left text-ink-muted">
                     {p.local_path ?? '—'}
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex flex-wrap gap-2">
+                  <td className="px-4 py-2.5 text-left">
+                    <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={() => void onIndex(p)}
                         disabled={busy || !p.local_path}
-                        className="rounded border border-border px-2 py-0.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50"
+                        className="rounded-md border border-border px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                         title={
                           p.local_path ? 'Read-only index (PR-005)' : 'Register a local path first'
                         }
@@ -191,7 +208,7 @@ export function ProjectsScreen() {
                         type="button"
                         onClick={() => void onLink(p)}
                         disabled={busy}
-                        className="rounded border border-border px-2 py-0.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50"
+                        className="rounded-md border border-border px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                         title="Propose inspiration edges from a tracked game to this project's code"
                       >
                         Link…

@@ -29,7 +29,7 @@ export function AssetLibraryScreen() {
           aria-label="Filter by engine"
           value={engine}
           onChange={(e) => setEngine(e.target.value)}
-          className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink"
+          className="input"
         >
           <option value="">All engines</option>
           <option value="godot">Godot</option>
@@ -41,7 +41,7 @@ export function AssetLibraryScreen() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search path / tags…"
-          className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
+          className="input"
         />
       </ScreenHeader>
 
@@ -54,31 +54,42 @@ export function AssetLibraryScreen() {
       />
 
       {rows.length > 0 && (
-        <div className="overflow-hidden rounded border border-border">
+        <div className="overflow-hidden rounded-xl border border-border">
           <table className="w-full text-left text-sm">
-            <thead className="bg-surface-raised text-ink-muted">
+            <thead className="bg-surface text-[11px] uppercase tracking-wide text-ink-faint">
               <tr>
-                <th className="px-3 py-2 font-medium">Asset</th>
-                <th className="px-3 py-2 font-medium">Engine</th>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">License</th>
-                <th className="px-3 py-2 font-medium">Tags</th>
-                <th className="px-3 py-2 font-medium">Upload</th>
+                <th className="px-4 py-2.5 text-left font-medium">Asset</th>
+                <th className="px-4 py-2.5 text-left font-medium">Engine</th>
+                <th className="px-4 py-2.5 text-left font-medium">Type</th>
+                <th className="px-4 py-2.5 text-left font-medium">License</th>
+                <th className="px-4 py-2.5 text-left font-medium">Tags</th>
+                <th className="px-4 py-2.5 text-left font-medium">Upload</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((a) => (
-                <tr key={a.id} className="border-t border-border align-top">
-                  <td className="max-w-xs truncate px-3 py-2 text-ink">{a.path_or_uri ?? a.id}</td>
-                  <td className="px-3 py-2 text-ink-muted">{a.engine ?? '—'}</td>
-                  <td className="px-3 py-2 text-ink-muted">{a.asset_type ?? '—'}</td>
-                  <td className="px-3 py-2 text-ink-muted">{a.license_status}</td>
-                  <td className="px-3 py-2 text-ink-muted">{a.tags.join(', ') || '—'}</td>
-                  <td className="px-3 py-2">
+                <tr
+                  key={a.id}
+                  className="border-t border-border align-top transition-colors hover:bg-surface-overlay/40"
+                >
+                  <td className="max-w-xs truncate px-4 py-2.5 text-left text-ink">
+                    {a.path_or_uri ?? a.id}
+                  </td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">{a.engine ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">{a.asset_type ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">{a.license_status}</td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">
+                    {a.tags.join(', ') || '—'}
+                  </td>
+                  <td className="px-4 py-2.5 text-left">
                     {a.upload_blocked ? (
-                      <span className="text-amber-300">blocked</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-amber-300">
+                        Blocked
+                      </span>
                     ) : (
-                      <span className="text-ink-muted">ok</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
+                        OK
+                      </span>
                     )}
                   </td>
                 </tr>

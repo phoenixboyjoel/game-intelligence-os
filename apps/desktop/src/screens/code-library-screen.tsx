@@ -18,7 +18,7 @@ export function CodeLibraryScreen() {
   const rows: CodeBlockItem[] = data?.code_blocks ?? [];
 
   return (
-    <section className="mx-auto max-w-5xl">
+    <section className="mx-auto max-w-6xl">
       <ScreenHeader
         title="Code Library"
         serves="PR-005"
@@ -29,7 +29,7 @@ export function CodeLibraryScreen() {
           aria-label="Filter by engine"
           value={engine}
           onChange={(e) => setEngine(e.target.value)}
-          className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink"
+          className="input"
         >
           <option value="">All engines</option>
           <option value="godot">Godot</option>
@@ -41,7 +41,7 @@ export function CodeLibraryScreen() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search module / summary…"
-          className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
+          className="input"
         />
       </ScreenHeader>
 
@@ -54,33 +54,53 @@ export function CodeLibraryScreen() {
       />
 
       {rows.length > 0 && (
-        <div className="overflow-hidden rounded border border-border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-surface-raised text-ink-muted">
+        <div className="overflow-hidden rounded-xl border border-border">
+          <table className="w-full text-sm">
+            <thead className="bg-surface text-[11px] uppercase tracking-wide text-ink-faint">
               <tr>
-                <th className="px-3 py-2 font-medium">Module</th>
-                <th className="px-3 py-2 font-medium">Language</th>
-                <th className="px-3 py-2 font-medium">Capabilities</th>
-                <th className="px-3 py-2 font-medium">File</th>
-                <th className="px-3 py-2 font-medium">Upload</th>
+                <th className="px-4 py-2.5 text-left font-medium">Module</th>
+                <th className="px-4 py-2.5 text-left font-medium">Language</th>
+                <th className="px-4 py-2.5 text-left font-medium">Capabilities</th>
+                <th className="px-4 py-2.5 text-left font-medium">File</th>
+                <th className="px-4 py-2.5 text-left font-medium">Upload</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className="border-t border-border align-top">
-                  <td className="px-3 py-2 text-ink">{c.module_name ?? c.id}</td>
-                  <td className="px-3 py-2 text-ink-muted">{c.language ?? '—'}</td>
-                  <td className="px-3 py-2 text-ink-muted">
-                    {(c.capability_tags ?? []).join(', ') || '—'}
+                <tr
+                  key={c.id}
+                  className="border-t border-border align-top transition-colors hover:bg-surface-overlay/40"
+                >
+                  <td className="px-4 py-2.5 text-left text-ink">{c.module_name ?? c.id}</td>
+                  <td className="px-4 py-2.5 text-left text-ink-muted">{c.language ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-left">
+                    {(c.capability_tags ?? []).length > 0 ? (
+                      <span className="flex flex-wrap gap-1">
+                        {(c.capability_tags ?? []).map((tag) => (
+                          <span
+                            key={tag}
+                            className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-ink-muted">—</span>
+                    )}
                   </td>
-                  <td className="max-w-xs truncate px-3 py-2 text-ink-muted">
+                  <td className="max-w-xs truncate px-4 py-2.5 text-left text-ink-muted">
                     {c.file_path ?? '—'}
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-4 py-2.5 text-left">
                     {c.upload_blocked ? (
-                      <span className="text-amber-300">blocked</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-alert">
+                        Blocked
+                      </span>
                     ) : (
-                      <span className="text-ink-muted">ok</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-trust-confirmed">
+                        OK
+                      </span>
                     )}
                   </td>
                 </tr>

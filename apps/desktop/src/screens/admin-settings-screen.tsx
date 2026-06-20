@@ -23,9 +23,9 @@ function EnrichmentBanner() {
     ? { border: 'border-border', text: 'text-ink-muted', dot: 'bg-ink-muted', label: 'Checking…' }
     : live
       ? {
-          border: 'border-emerald-500/40',
-          text: 'text-emerald-300',
-          dot: 'bg-emerald-400',
+          border: 'border-trust-confirmed/40',
+          text: 'text-trust-confirmed',
+          dot: 'bg-trust-confirmed',
           label: 'Enrichment LIVE',
         }
       : {
@@ -36,7 +36,7 @@ function EnrichmentBanner() {
         };
 
   return (
-    <div className={`mb-5 rounded border ${tone.border} bg-surface-raised p-3`}>
+    <div className={`rounded-xl border ${tone.border} bg-surface-raised p-4`}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className={`inline-block h-2 w-2 rounded-full ${tone.dot}`} />
@@ -53,7 +53,7 @@ function EnrichmentBanner() {
           type="button"
           onClick={refresh}
           disabled={loading}
-          className="rounded border border-border px-2 py-1 text-xs text-ink-muted hover:text-ink disabled:opacity-50"
+          className="rounded-md border border-border px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink disabled:opacity-50"
         >
           {loading ? 'Testing…' : 'Re-test'}
         </button>
@@ -129,88 +129,109 @@ export function AdminSettingsScreen() {
         onRefresh={metrics.refresh}
       />
 
-      {/* Live enrichment status — the `claude setup-token` gate, at a glance. */}
-      <EnrichmentBanner />
+      <div className="space-y-6">
+        {/* Live enrichment status — the `claude setup-token` gate, at a glance. */}
+        <EnrichmentBanner />
 
-      {/* Provider configuration */}
-      <div className="mb-5 rounded border border-border bg-surface-raised p-3">
-        <h2 className="mb-2 text-sm font-medium text-ink">Provider</h2>
-        <p className="mb-3 text-xs text-ink-muted">
-          Default is the keyless Claude-Code login (run <code>claude setup-token</code> once — no
-          API key). Configure an API-key provider only as a fallback. Keys are write-only here.
-        </p>
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+        {/* Provider configuration */}
+        <section className="card overflow-hidden">
+          <div className="border-b border-border px-4 py-2.5 text-sm font-medium text-ink">
             Provider
-            <select
-              value={provider}
-              onChange={(e) => setProvider(e.target.value as typeof provider)}
-              className="rounded border border-border bg-surface px-2 py-1 text-sm text-ink"
-            >
-              <option value="claude_code">claude_code (keyless default)</option>
-              <option value="claude">claude (API key)</option>
-              <option value="openai">openai (fallback)</option>
-            </select>
-          </label>
-          <label className="flex items-center gap-1 text-xs text-ink-muted">
-            <input
-              type="checkbox"
-              checked={enabled}
-              onChange={(e) => setEnabled(e.target.checked)}
-            />
-            enabled
-          </label>
-          <label className="flex items-center gap-1 text-xs text-ink-muted">
-            <input
-              type="checkbox"
-              checked={isDefault}
-              onChange={(e) => setIsDefault(e.target.checked)}
-            />
-            default (else fallback)
-          </label>
-          <label className="flex flex-1 flex-col gap-1 text-xs text-ink-muted">
-            API key (write-only; goes to keychain — never displayed)
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={provider === 'claude_code' ? 'not needed for keyless login' : 'sk-…'}
-              className="min-w-48 rounded border border-border bg-surface px-2 py-1 text-sm text-ink placeholder:text-ink-muted"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() => void onSave()}
-            disabled={busy}
-            className="rounded border border-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink disabled:opacity-50"
-          >
-            Save
-          </button>
-        </div>
-        {notice && <p className="mt-2 text-xs text-ink-muted">{notice}</p>}
-      </div>
-
-      {/* Observability dashboard */}
-      <h2 className="mb-2 text-sm font-medium text-ink">Health dashboard</h2>
-      <DataStates
-        loading={metrics.loading}
-        unreachable={metrics.unreachable}
-        error={metrics.error}
-        empty={!m}
-        emptyText="No metrics available."
-      />
-      {m && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {Object.entries(m).map(([k, v]) => (
-            <div key={k} className="rounded border border-border bg-surface-raised p-3">
-              <div className="text-xs text-ink-muted">{k.replace(/_/g, ' ')}</div>
-              <div className="mt-1 text-lg text-ink">
-                {typeof v === 'object' ? JSON.stringify(v) : String(v)}
-              </div>
+          </div>
+          <div className="space-y-4 p-4">
+            <p className="text-sm text-ink-muted">
+              Default is the keyless Claude-Code login (run <code>claude setup-token</code> once —
+              no API key). Configure an API-key provider only as a fallback. Keys are write-only
+              here.
+            </p>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+                  Provider
+                </span>
+                <select
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value as typeof provider)}
+                  className="input"
+                >
+                  <option value="claude_code">claude_code (keyless default)</option>
+                  <option value="claude">claude (API key)</option>
+                  <option value="openai">openai (fallback)</option>
+                </select>
+              </label>
+              <label className="flex flex-1 flex-col gap-1.5">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+                  API key (write-only; goes to keychain — never displayed)
+                </span>
+                <input
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder={provider === 'claude_code' ? 'not needed for keyless login' : 'sk-…'}
+                  className="input min-w-48"
+                />
+              </label>
             </div>
-          ))}
-        </div>
-      )}
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-sm text-ink-muted">
+                <input
+                  type="checkbox"
+                  checked={enabled}
+                  onChange={(e) => setEnabled(e.target.checked)}
+                />
+                Enabled
+              </label>
+              <label className="flex items-center gap-2 text-sm text-ink-muted">
+                <input
+                  type="checkbox"
+                  checked={isDefault}
+                  onChange={(e) => setIsDefault(e.target.checked)}
+                />
+                Default (else fallback)
+              </label>
+              <button
+                type="button"
+                onClick={() => void onSave()}
+                disabled={busy}
+                className="btn-primary ml-auto"
+              >
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+            {notice && (
+              <p className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-ink-muted">
+                {notice}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Observability dashboard */}
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium text-ink">Health dashboard</h2>
+          <DataStates
+            loading={metrics.loading}
+            unreachable={metrics.unreachable}
+            error={metrics.error}
+            empty={!m}
+            emptyText="No metrics available."
+          />
+          {m && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {Object.entries(m).map(([k, v]) => (
+                <div key={k} className="card p-4">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+                    {k.replace(/_/g, ' ')}
+                  </div>
+                  <div className="mt-1.5 text-lg text-ink">
+                    {typeof v === 'object' ? JSON.stringify(v) : String(v)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </section>
   );
 }

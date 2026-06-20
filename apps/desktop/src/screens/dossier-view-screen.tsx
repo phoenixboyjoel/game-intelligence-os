@@ -67,7 +67,7 @@ function NaReasonBadge({ code }: { code: string | undefined }) {
     : 'reason unavailable';
   return (
     <span
-      className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 text-xs text-ink-muted"
+      className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5 text-[11px] text-ink-muted"
       title={code ?? 'NA reason not provided by the composer'}
     >
       NA · {text}
@@ -82,7 +82,10 @@ function renderValue(value: unknown): string {
   return String(value);
 }
 
-/** One dossier field: value (or NA-with-reason) + the trust cluster + per-claim review actions. */
+const REVIEW_ACTIONS = ['approve', 'reject', 'mark_na', 'request_source', 'refresh'] as const;
+
+/** One dossier field: a name label + value (or NA-with-reason), the trust cluster, and — on hover —
+ *  the per-claim review actions (kept hidden until hover/focus so the field reads cleanly at rest). */
 function FieldRow(props: {
   name: string;
   cell: DossierCell;
@@ -95,24 +98,34 @@ function FieldRow(props: {
   const claimId = cell.claim_ids?.[0];
 
   return (
-    <div className="border-t border-border px-3 py-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm text-ink-muted">{name}</span>
-        <div className="flex items-center gap-1.5">
-          {/* Trust cluster: claim-type lane + confidence + NA reason + source count + verifier status */}
+    <div className="group border-t border-border px-4 py-3 transition-colors hover:bg-surface-overlay/40">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+            {name.replace(/_/g, ' ')}
+          </div>
+          <div className="mt-1 text-sm leading-relaxed text-ink">
+            {isNa ? (
+              <span className="italic text-ink-faint">Not available</span>
+            ) : (
+              renderValue(cell.value)
+            )}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+          {/* claim-type lane: facts and interpretations are visibly distinct (non-negotiable #3) */}
           <span
-            className={`rounded px-1 py-0.5 text-[10px] uppercase ${isFact ? 'text-sky-300' : 'text-violet-300'}`}
+            className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+              isFact ? 'bg-surface text-ink-muted' : 'bg-accent-soft text-accent-ink'
+            }`}
             title={`claim type: ${cell.claim_type}`}
           >
             {isFact ? 'fact' : cell.claim_type}
           </span>
           <ConfidenceBadge label={conf} score={cell.confidence_score ?? null} />
           {isNa && <NaReasonBadge code={cell.na_reason} />}
-          {/* Trust element 2: source count (alert color at zero). onOpenChain is intentionally unset
-              until the read-only Source Chain Drawer lands — it must NOT be wired to a write action
-              like request_source (the explicit 'request source' button below covers that). */}
+          {/* source count (alert color at zero); onOpenChain stays unset until the Source Chain Drawer. */}
           <SourceCount count={cell.source_ids?.length ?? 0} claimId={claimId ?? ''} />
-          {/* Trust element 7: verifier verdict chip (only for the four verdict states). */}
           {cell.verifier_status &&
             VERIFIER_VERDICTS.has(cell.verifier_status as VerifierStatus) && (
               <VerifierStatusChip
@@ -120,7 +133,6 @@ function FieldRow(props: {
                 claimId={claimId ?? ''}
               />
             )}
-          {/* Trust element 4: stale badge + inline refresh (orthogonal to the verdict). */}
           {claimId && (
             <StaleWarning
               staleAfter={cell.stale_after ?? null}
@@ -130,23 +142,18 @@ function FieldRow(props: {
           )}
         </div>
       </div>
-      <div className="mt-1 text-sm text-ink">
-        {isNa ? <span className="text-ink-muted">Not available</span> : renderValue(cell.value)}
-      </div>
       {claimId && (
-        <div className="mt-1 flex flex-wrap gap-1">
-          {(['approve', 'reject', 'mark_na', 'request_source', 'refresh'] as const).map(
-            (action) => (
-              <button
-                key={action}
-                type="button"
-                onClick={() => props.onReview(claimId, { action })}
-                className="rounded border border-border px-1.5 py-0.5 text-[10px] text-ink-muted hover:text-ink"
-              >
-                {action.replace('_', ' ')}
-              </button>
-            ),
-          )}
+        <div className="mt-2 flex flex-wrap gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          {REVIEW_ACTIONS.map((action) => (
+            <button
+              key={action}
+              type="button"
+              onClick={() => props.onReview(claimId, { action })}
+              className="rounded-md border border-border px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+            >
+              {action.replace('_', ' ')}
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -244,17 +251,19 @@ export function DossierViewScreen() {
     }
   }
 
+  const findings = dj?.verifier_report?.findings ?? [];
+
   return (
     <section className="mx-auto max-w-5xl">
       <ScreenHeader
         title="Dossier View"
-        serves="PR-003, PR-009"
-        purpose="Field-level confidence, source counts, NA reasons, verifier findings — agents propose, humans approve."
+        serves="PR-003"
+        purpose="Field-level confidence, cited sources, NA reasons, verifier findings — agents propose, you approve."
         onRefresh={refresh}
       >
         {rec && (
           <>
-            <span className="rounded bg-surface px-2 py-1 text-xs text-ink-muted">
+            <span className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-ink-muted">
               v{rec.version} · {rec.status}
               {rec.verifier_report?.verdict ? ` · ${rec.verifier_report.verdict}` : ''}
             </span>
@@ -262,7 +271,7 @@ export function DossierViewScreen() {
               type="button"
               onClick={() => void onApprove()}
               disabled={busy || rec.status === 'approved'}
-              className="rounded border border-border px-2 py-1 text-sm text-emerald-300 hover:text-emerald-200 disabled:opacity-50"
+              className="btn-primary"
               title={
                 blockers > 0
                   ? `${blockers} verifier blocker(s) — approve will prompt for an override reason`
@@ -280,7 +289,7 @@ export function DossierViewScreen() {
       </ScreenHeader>
 
       {!gameId ? (
-        <div className="rounded border border-border bg-surface-raised p-4 text-sm text-ink-muted">
+        <div className="card p-4 text-sm text-ink-muted">
           Open a dossier from Tracked Games, or navigate to /games/&lt;id&gt;/dossier.
         </div>
       ) : (
@@ -292,31 +301,26 @@ export function DossierViewScreen() {
             empty={!rec}
             emptyText="No dossier yet for this game. Capture a source or run research to compose one."
           />
-          {notice && <p className="mb-3 text-xs text-ink-muted">{notice}</p>}
+          {notice && (
+            <p className="mb-4 rounded-lg border border-border bg-surface-raised px-3 py-2 text-xs text-ink-muted">
+              {notice}
+            </p>
+          )}
           {dj && (
             <div className="space-y-4">
-              {Object.entries(dj.sections ?? {}).map(([section, fields]) => (
-                <div key={section} className="overflow-hidden rounded border border-border">
-                  <div className="bg-surface-raised px-3 py-2 text-sm font-medium capitalize text-ink">
-                    {section.replace(/_/g, ' ')}
+              {findings.length > 0 && (
+                <div className="overflow-hidden rounded-xl border border-amber-500/40 bg-surface-raised">
+                  <div className="border-b border-amber-500/20 px-4 py-2.5 text-sm font-medium text-amber-300">
+                    Verifier findings · {findings.length}
                   </div>
-                  {Object.entries(fields).map(([field, cell]) => (
-                    <FieldRow key={field} name={field} cell={cell} onReview={onReview} />
-                  ))}
-                </div>
-              ))}
-
-              {(dj.verifier_report?.findings?.length ?? 0) > 0 && (
-                <div className="overflow-hidden rounded border border-amber-500/40">
-                  <div className="bg-surface-raised px-3 py-2 text-sm font-medium text-amber-300">
-                    Verifier findings ({dj.verifier_report!.findings!.length})
-                  </div>
-                  {dj.verifier_report!.findings!.map((f, i) => (
+                  {findings.map((f, i) => (
                     <div
                       key={i}
-                      className="border-t border-border px-3 py-2 text-xs text-ink-muted"
+                      className="border-t border-border px-4 py-2.5 text-xs text-ink-muted"
                     >
-                      <span className="text-amber-300">{String(f.severity ?? '')}</span>{' '}
+                      <span className="font-medium uppercase tracking-wide text-amber-300">
+                        {String(f.severity ?? '')}
+                      </span>{' '}
                       {String(f.finding_type ?? 'finding')}
                       {f.field_path ? ` · ${String(f.field_path)}` : ''} —{' '}
                       {String(f.explanation ?? '')}
@@ -324,6 +328,20 @@ export function DossierViewScreen() {
                   ))}
                 </div>
               )}
+
+              {Object.entries(dj.sections ?? {}).map(([section, fields]) => (
+                <div
+                  key={section}
+                  className="overflow-hidden rounded-xl border border-border bg-surface-raised"
+                >
+                  <div className="border-b border-border px-4 py-2.5 text-sm font-medium capitalize text-ink">
+                    {section.replace(/_/g, ' ')}
+                  </div>
+                  {Object.entries(fields).map(([field, cell]) => (
+                    <FieldRow key={field} name={field} cell={cell} onReview={onReview} />
+                  ))}
+                </div>
+              ))}
             </div>
           )}
         </>

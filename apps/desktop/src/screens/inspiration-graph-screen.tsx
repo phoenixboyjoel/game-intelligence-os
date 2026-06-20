@@ -10,9 +10,9 @@ import { DataStates, ScreenHeader } from '../components/data-states';
  * ADAPTATION NOTE (§19.1 ethical-note gate), enforced by the backend.
  */
 function statusTone(s: string): string {
-  if (s === 'approved') return 'text-emerald-300';
-  if (s === 'rejected') return 'text-rose-300';
-  return 'text-amber-300';
+  if (s === 'approved') return 'text-trust-confirmed';
+  if (s === 'rejected') return 'text-alert';
+  return 'text-stale';
 }
 
 export function InspirationGraphScreen() {
@@ -63,7 +63,7 @@ export function InspirationGraphScreen() {
   return (
     <section className="mx-auto max-w-5xl">
       <ScreenHeader
-        title="Inspiration Graph"
+        title="Inspiration graph"
         serves="PR-006"
         purpose="External→internal inspiration edges with evidence + approval; close borrows need an ethical note."
         onRefresh={refresh}
@@ -76,31 +76,48 @@ export function InspirationGraphScreen() {
         empty={rows.length === 0}
         emptyText="No inspiration edges yet. Approve a claim or run the Asset/Code linker against an indexed project to propose edges."
       />
-      {notice && <p className="mb-3 text-xs text-ink-muted">{notice}</p>}
+      {notice && (
+        <p className="mb-4 rounded-lg border border-border bg-surface-raised px-3 py-2 text-xs text-ink-muted">
+          {notice}
+        </p>
+      )}
 
       {rows.length > 0 && (
-        <div className="space-y-2">
+        <div className="overflow-hidden rounded-xl border border-border bg-surface-raised">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 text-sm font-medium text-ink">
+            <span>Edges</span>
+            <span className="text-xs font-normal text-ink-faint">{rows.length} total</span>
+          </div>
           {rows.map((e) => (
-            <div key={e.id} className="rounded border border-border bg-surface-raised p-3">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm text-ink">
-                  {e.from_kind} → {e.to_kind}
-                  <span className="ml-2 rounded bg-surface px-1.5 py-0.5 text-xs text-ink-muted">
+            <div
+              key={e.id}
+              className="border-t border-border px-4 py-3 transition-colors hover:bg-surface-overlay/40"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="text-sm text-ink">
+                    {e.from_kind} → {e.to_kind}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
                     {e.edge_type}
                   </span>
+                </div>
+                <span className={`shrink-0 text-[11px] font-medium ${statusTone(e.status)}`}>
+                  {e.status}
                 </span>
-                <span className={`text-xs ${statusTone(e.status)}`}>{e.status}</span>
               </div>
-              {e.rationale && <p className="mt-1 text-sm text-ink-muted">{e.rationale}</p>}
-              {e.ethical_note && (
-                <p className="mt-1 text-xs text-violet-300">Ethical note: {e.ethical_note}</p>
+              {e.rationale && (
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{e.rationale}</p>
               )}
-              <div className="mt-2 flex items-center gap-2 text-xs">
-                <span className="rounded bg-surface px-1.5 py-0.5 text-ink-muted">
+              {e.ethical_note && (
+                <p className="mt-1.5 text-xs text-accent">Ethical note: {e.ethical_note}</p>
+              )}
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
                   {e.evidence_claim_ids.length} evidence claim(s)
                 </span>
-                <span className="rounded bg-surface px-1.5 py-0.5 text-ink-muted">
-                  confidence: {e.confidence}
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
+                  Confidence: {e.confidence}
                 </span>
                 {e.status === 'proposed' && (
                   <>
@@ -108,7 +125,7 @@ export function InspirationGraphScreen() {
                       type="button"
                       onClick={() => void onReview(e, 'approve')}
                       disabled={busyId === e.id}
-                      className="rounded border border-border px-2 py-0.5 text-emerald-300 hover:text-emerald-200 disabled:opacity-50"
+                      className="rounded-md border border-border px-2 py-0.5 text-[11px] text-trust-confirmed transition-colors hover:border-border-strong disabled:opacity-50"
                     >
                       Approve
                     </button>
@@ -116,7 +133,7 @@ export function InspirationGraphScreen() {
                       type="button"
                       onClick={() => void onReview(e, 'reject')}
                       disabled={busyId === e.id}
-                      className="rounded border border-border px-2 py-0.5 text-rose-300 hover:text-rose-200 disabled:opacity-50"
+                      className="rounded-md border border-border px-2 py-0.5 text-[11px] text-alert transition-colors hover:border-border-strong disabled:opacity-50"
                     >
                       Reject
                     </button>
