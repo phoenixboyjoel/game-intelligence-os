@@ -115,6 +115,34 @@ function send(res: http.ServerResponse, status: number, body: unknown): void {
   res.end(json);
 }
 
+/**
+ * Is this Origin our own WebView? The desktop WebView fetches the core CROSS-ORIGIN (dev: the Vite
+ * server at http://localhost:1420; prod: the Tauri WebView at tauri://localhost or
+ * http(s)://tauri.localhost) and sends an Authorization Bearer header — which makes the browser fire a
+ * CORS preflight. Without matching CORS headers the WebView blocks every request and the app shows
+ * "core unreachable". We reflect only loopback / Tauri origins; the real security is the loopback bind +
+ * the per-launch session token, not CORS (a non-local page can't present the token anyway).
+ */
+function isAllowedOrigin(origin: string): boolean {
+  return (
+    /^https?:\/\/(localhost|127\.0\.0\.1|tauri\.localhost)(:\d+)?$/i.test(origin) ||
+    /^tauri:\/\//i.test(origin)
+  );
+}
+
+/** Set CORS response headers when the request comes from our WebView origin (no-op otherwise). */
+function applyCors(req: http.IncomingMessage, res: http.ServerResponse): void {
+  const raw = req.headers.origin;
+  const origin = (Array.isArray(raw) ? raw[0] : raw) ?? '';
+  if (origin && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+}
+
 async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(chunk as Buffer);
@@ -131,6 +159,16 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
   const path = url.pathname;
 
   try {
+    // CORS for the WebView (cross-origin loopback fetch with a Bearer header → needs preflight). Set
+    // the headers on every response; answer the preflight OPTIONS up front (it carries no auth header,
+    // so it must short-circuit before the token gate).
+    applyCors(req, res);
+    if (method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
     // Liveness — used by the Rust sidecar supervisor to know the core is up. Stays UNauthenticated so
     // the supervisor can poll it without the token.
     if (method === 'GET' && path === '/health') {

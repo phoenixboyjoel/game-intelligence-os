@@ -34,6 +34,39 @@ test('GET /health returns ok', async () => {
   assert.equal(j.data.status, 'ok');
 });
 
+test('CORS: the WebView cross-origin fetch is allowed (preflight + reflected origin)', async () => {
+  // The desktop WebView fetches the core cross-origin with a Bearer header → a preflight must succeed,
+  // or every request is blocked and the app shows "core unreachable". Regression guard for that.
+  const dev = 'http://localhost:1420';
+  const pre = await fetch(`${base}/sources`, {
+    method: 'OPTIONS',
+    headers: {
+      origin: dev,
+      'access-control-request-method': 'POST',
+      'access-control-request-headers': 'authorization, content-type',
+    },
+  });
+  assert.equal(pre.status, 204, 'preflight is answered');
+  assert.equal(pre.headers.get('access-control-allow-origin'), dev, 'origin reflected');
+  assert.match(
+    pre.headers.get('access-control-allow-headers') ?? '',
+    /authorization/i,
+    'Authorization header is allowed',
+  );
+
+  // A normal response also carries the header so the WebView can read it.
+  const h = await fetch(`${base}/health`, { headers: { origin: dev } });
+  assert.equal(h.headers.get('access-control-allow-origin'), dev);
+
+  // A non-loopback origin is NOT reflected (it can't read responses; the token is the real gate).
+  const evil = await fetch(`${base}/health`, { headers: { origin: 'https://evil.example.com' } });
+  assert.equal(
+    evil.headers.get('access-control-allow-origin'),
+    null,
+    'foreign origin not reflected',
+  );
+});
+
 test('POST /sources creates a durable card (201); GET returns it; resubmit is idempotent', async () => {
   const payload = JSON.stringify({
     kind: 'url',

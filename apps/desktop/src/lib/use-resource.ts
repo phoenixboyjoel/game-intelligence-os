@@ -30,19 +30,29 @@ export function useResource<T>(
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const res = await run();
-      setUnreachable(false);
-      if (res.ok && res.data !== undefined) {
-        setData(res.data);
-      } else if (!res.ok) {
-        setError(res.error?.message ?? 'request failed');
+    // The core sidecar takes ~1-2s to boot on a cold app start (PGlite migrates first). If the WebView
+    // fetches in that window it gets ApiUnreachableError — so retry a few times with a short backoff
+    // before showing the "unreachable" panel, letting screens SELF-HEAL instead of needing a manual
+    // Refresh. A genuine non-transient outage still surfaces after the attempts are exhausted.
+    const maxAttempts = 4;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const res = await run();
+        setUnreachable(false);
+        if (res.ok && res.data !== undefined) setData(res.data);
+        else if (!res.ok) setError(res.error?.message ?? 'request failed');
+        setLoading(false);
+        return;
+      } catch (err) {
+        if (err instanceof ApiUnreachableError && attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, attempt * 500)); // 0.5s → 1s → 1.5s
+          continue;
+        }
+        if (err instanceof ApiUnreachableError) setUnreachable(true);
+        else setError(err instanceof Error ? err.message : 'unknown error');
+        setLoading(false);
+        return;
       }
-    } catch (err) {
-      if (err instanceof ApiUnreachableError) setUnreachable(true);
-      else setError(err instanceof Error ? err.message : 'unknown error');
-    } finally {
-      setLoading(false);
     }
   }, [run]);
 
