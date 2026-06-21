@@ -262,6 +262,55 @@ export interface StartResearchBody {
   require_plan_approval?: boolean;
 }
 
+export interface TrackGameBody {
+  name: string;
+}
+
+/**
+ * Track a game by NAME (PR-002). Normally a game entity is born when its first store/source link is
+ * captured + resolved — but often a user just knows a game's NAME (saw it on a feed) and wants to
+ * research it. This find-or-creates the game entity (idempotent on a case-insensitive name) so a
+ * research run can expand sources by name. It invents NO facts — only the tracked subject; the dossier
+ * stays NA-with-reason until real evidence lands.
+ */
+export async function postTrackGame(
+  ctx: RequestContext,
+  body: TrackGameBody,
+): Promise<ApiResponse<unknown>> {
+  const denied = requireScope(ctx, 'research:run');
+  if (denied) return denied;
+  const name = (body?.name ?? '').trim();
+  if (!name) {
+    return fail({ code: 'VALIDATION', message: 'A game name is required.' }, ctx.requestId);
+  }
+  const existing = (
+    await pool.query<{ id: string; canonical_name: string }>(
+      `SELECT id, canonical_name FROM entities
+        WHERE entity_type = 'game' AND lower(canonical_name) = lower($1) LIMIT 1`,
+      [name],
+    )
+  ).rows[0];
+  if (existing) {
+    return ok(
+      { id: existing.id, name: existing.canonical_name, created: false },
+      { request_id: ctx.requestId },
+    );
+  }
+  const created = (
+    await pool.query<{ id: string }>(
+      `INSERT INTO entities (entity_type, canonical_name) VALUES ('game', $1) RETURNING id`,
+      [name],
+    )
+  ).rows[0]!;
+  await recordAudit('canonical_change', ctx.principalId, {
+    targetKind: 'entity',
+    targetId: created.id,
+    after: { entity_type: 'game', canonical_name: name },
+    reason: 'tracked a game by name',
+  });
+  return ok({ id: created.id, name, created: true }, { request_id: ctx.requestId });
+}
+
 export async function postResearch(
   ctx: RequestContext,
   gameId: string,

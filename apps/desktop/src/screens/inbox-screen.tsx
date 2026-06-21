@@ -10,6 +10,7 @@ import {
   type SourceJob,
 } from '../lib/api';
 import { ScreenHeader } from '../components/data-states';
+import { GettingStarted } from '../components/getting-started';
 
 /**
  * Inbox — /inbox (PR-001). UI-spec §6.1.
@@ -146,6 +147,8 @@ export function InboxScreen() {
         serves="PR-001"
         purpose="Paste a link or a note. A source card appears instantly and is preserved before any research — failures become visible states, never lost work."
       />
+
+      <GettingStarted />
 
       <div className="space-y-4">
         {/* Capture form */}

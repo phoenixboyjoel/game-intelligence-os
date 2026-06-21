@@ -445,6 +445,13 @@ export function startResearch(
   });
 }
 
+/** POST /games — track a game by NAME (find-or-create), so it can be researched without a store link. */
+export function trackGame(
+  name: string,
+): Promise<ApiResponse<{ id: string; name: string; created: boolean }>> {
+  return call('/games', { method: 'POST', body: JSON.stringify({ name }) });
+}
+
 // ---- Inspiration edge review (P4 — POST /inspiration-edges/{id}/review) ----
 
 export interface ReviewEdgeBody {

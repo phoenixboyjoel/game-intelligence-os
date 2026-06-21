@@ -25,6 +25,7 @@ import { CodeLibraryScreen } from './screens/code-library-screen';
 import { ProjectsScreen } from './screens/projects-screen';
 import { VerifierQueueScreen } from './screens/verifier-queue-screen';
 import { AdminSettingsScreen } from './screens/admin-settings-screen';
+import { HelpScreen } from './screens/help-screen';
 
 /**
  * Routing & component map (UI-spec §5): the eleven §13 screens become eleven top-level routes under one
@@ -105,6 +106,13 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   spark: <path d="M12 2l2.3 6.2L21 11l-6.7 2.5L12 20l-2.3-6.5L3 11l6.7-2.8L12 2Z" />,
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.2 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.6 2.4-2.6 2.4" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </>
+  ),
   capture: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -363,6 +371,21 @@ function AppShell() {
           </div>
         </div>
 
+        <NavLink
+          to="/help"
+          className={({ isActive }) =>
+            [
+              'mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors',
+              isActive
+                ? 'bg-accent-soft font-medium text-accent-ink'
+                : 'text-ink-muted hover:bg-surface-overlay hover:text-ink',
+            ].join(' ')
+          }
+        >
+          <Icon name="help" className="h-4 w-4 shrink-0" />
+          <span className="truncate">Guide</span>
+        </NavLink>
+
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="mt-1">
             <div className="px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-ink-faint">
@@ -423,6 +446,7 @@ const router = createBrowserRouter([
       { path: 'projects/:projectId?', element: <ProjectsScreen /> },
       { path: 'verifier', element: <VerifierQueueScreen /> },
       { path: 'settings', element: <AdminSettingsScreen /> },
+      { path: 'help', element: <HelpScreen /> },
     ],
   },
 ]);

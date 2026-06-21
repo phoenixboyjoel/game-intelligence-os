@@ -137,6 +137,47 @@ test('POST /sources with an empty url returns 400 VALIDATION (never stored)', as
   assert.equal(j.error.code, 'VALIDATION');
 });
 
+test('POST /games tracks a game by name (find-or-create); research then runs on it', async () => {
+  const h = { 'content-type': 'application/json' };
+  const post = await fetch(`${base}/games`, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({ name: 'Some Indie Game' }),
+  });
+  assert.equal(post.status, 201, 'tracking a new game returns 201');
+  const j = (await post.json()) as { ok: boolean; data: { id: string; created: boolean } };
+  assert.equal(j.ok, true);
+  assert.ok(j.data.id, 'a game entity id was returned');
+  assert.equal(j.data.created, true);
+  const id = j.data.id;
+
+  // Idempotent: the same name (any case) reuses the same entity.
+  const again = await fetch(`${base}/games`, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({ name: 'some indie game' }),
+  });
+  const aj = (await again.json()) as { data: { id: string; created: boolean } };
+  assert.equal(aj.data.id, id, 'same-name re-add reuses the entity');
+  assert.equal(aj.data.created, false);
+
+  // An empty name is rejected (never an unnamed game).
+  const bad = await fetch(`${base}/games`, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({ name: '   ' }),
+  });
+  assert.equal(bad.status, 400);
+
+  // Research now runs on the tracked game (it 404'd before the entity existed).
+  const research = await fetch(`${base}/games/${id}/research`, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({ mode: 'start' }),
+  });
+  assert.equal(research.status, 200, 'research dispatches on a name-tracked game');
+});
+
 test('unknown route returns 404', async () => {
   const r = await fetch(`${base}/does-not-exist`);
   assert.equal(r.status, 404);

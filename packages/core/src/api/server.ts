@@ -26,6 +26,7 @@ import {
   getDossierForGame,
   postApproveDossier,
   postResearch,
+  postTrackGame,
   postReviewClaim,
   postResolveFinding,
   postConfigureProvider,
@@ -47,6 +48,7 @@ import {
   type ResolveFindingBody,
   type ReviewEdgeBody,
   type StartResearchBody,
+  type TrackGameBody,
   type ConfigureProviderBody,
   type IndexProjectBody,
   type RegisterProjectBody,
@@ -341,6 +343,14 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         v ? { version: Number(v) } : {},
       );
       return send(res, result.ok ? 200 : statusForError(result.error), result);
+    }
+
+    // POST /games — track a game by NAME (find-or-create the entity) so it can be researched even when
+    // the user only knows the name (saw it on a feed), not a store link.
+    if (method === 'POST' && path === '/games') {
+      const body = (await readJsonBody(req)) as TrackGameBody;
+      const result = await postTrackGame(ctx, body);
+      return send(res, result.ok ? 201 : statusForError(result.error), result);
     }
 
     // POST /games/{id}/research — start a bounded research run: broaden sources + recompose (§3.3).
